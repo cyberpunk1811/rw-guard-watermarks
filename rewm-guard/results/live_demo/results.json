@@ -1,0 +1,463 @@
+{
+  "results": {
+    "threshold": 1.1413229703903198,
+    "1 in-distribution": {
+      "COCO 256px (seen schemes)": {
+        "n": 200,
+        "auc": 0.8568,
+        "tpr_at_1pct_fpr": 0.21,
+        "tpr_at_0p1pct_fpr": 0.19,
+        "tpr_fixed_thr": 0.25,
+        "fpr_fixed_thr": 0.02
+      }
+    },
+    "2 benign post-processing": {
+      "none": {
+        "n": 200,
+        "auc": 0.8795,
+        "tpr_at_1pct_fpr": 0.26,
+        "tpr_at_0p1pct_fpr": 0.03,
+        "tpr_fixed_thr": 0.3,
+        "fpr_fixed_thr": 0.02
+      },
+      "jpeg95": {
+        "n": 200,
+        "auc": 0.8657,
+        "tpr_at_1pct_fpr": 0.09,
+        "tpr_at_0p1pct_fpr": 0.02,
+        "tpr_fixed_thr": 0.25,
+        "fpr_fixed_thr": 0.03
+      },
+      "jpeg85": {
+        "n": 200,
+        "auc": 0.8469,
+        "tpr_at_1pct_fpr": 0.23,
+        "tpr_at_0p1pct_fpr": 0.18,
+        "tpr_fixed_thr": 0.18,
+        "fpr_fixed_thr": 0.0
+      },
+      "jpeg75": {
+        "n": 200,
+        "auc": 0.8402,
+        "tpr_at_1pct_fpr": 0.19,
+        "tpr_at_0p1pct_fpr": 0.12,
+        "tpr_fixed_thr": 0.12,
+        "fpr_fixed_thr": 0.01
+      },
+      "noise1": {
+        "n": 200,
+        "auc": 0.8717,
+        "tpr_at_1pct_fpr": 0.21,
+        "tpr_at_0p1pct_fpr": 0.03,
+        "tpr_fixed_thr": 0.3,
+        "fpr_fixed_thr": 0.02
+      },
+      "noise2": {
+        "n": 200,
+        "auc": 0.8586,
+        "tpr_at_1pct_fpr": 0.24,
+        "tpr_at_0p1pct_fpr": 0.02,
+        "tpr_fixed_thr": 0.28,
+        "fpr_fixed_thr": 0.03
+      },
+      "blur0.5": {
+        "n": 200,
+        "auc": 0.8778,
+        "tpr_at_1pct_fpr": 0.06,
+        "tpr_at_0p1pct_fpr": 0.06,
+        "tpr_fixed_thr": 0.13,
+        "fpr_fixed_thr": 0.02
+      },
+      "bright": {
+        "n": 200,
+        "auc": 0.8048,
+        "tpr_at_1pct_fpr": 0.13,
+        "tpr_at_0p1pct_fpr": 0.05,
+        "tpr_fixed_thr": 0.21,
+        "fpr_fixed_thr": 0.02
+      }
+    },
+    "3 resolution": {
+      "128px": {
+        "n": 200,
+        "auc": 0.8578,
+        "tpr_at_1pct_fpr": 0.1,
+        "tpr_at_0p1pct_fpr": 0.08,
+        "tpr_fixed_thr": 0.36,
+        "fpr_fixed_thr": 0.04
+      },
+      "256px": {
+        "n": 200,
+        "auc": 0.8568,
+        "tpr_at_1pct_fpr": 0.21,
+        "tpr_at_0p1pct_fpr": 0.19,
+        "tpr_fixed_thr": 0.25,
+        "fpr_fixed_thr": 0.02
+      },
+      "384px": {
+        "n": 200,
+        "auc": 0.8418,
+        "tpr_at_1pct_fpr": 0.17,
+        "tpr_at_0p1pct_fpr": 0.06,
+        "tpr_fixed_thr": 0.14,
+        "fpr_fixed_thr": 0.01
+      }
+    },
+    "4 unseen scheme": {
+      "unseen attacker ['nmp_freq', 'svd_qim', 'dct_svd']": {
+        "n": 200,
+        "auc": 0.8025,
+        "tpr_at_1pct_fpr": 0.04,
+        "tpr_at_0p1pct_fpr": 0.02,
+        "tpr_fixed_thr": 0.05,
+        "fpr_fixed_thr": 0.02
+      },
+      "unseen victim+attacker ['nmp_freq', 'svd_qim', 'dct_svd']": {
+        "n": 200,
+        "auc": 0.5638,
+        "tpr_at_1pct_fpr": 0.0,
+        "tpr_at_0p1pct_fpr": 0.0,
+        "tpr_fixed_thr": 0.0,
+        "fpr_fixed_thr": 0.02
+      }
+    },
+    "5 cross-domain (PACS)": {
+      "art_painting": {
+        "n": 800,
+        "auc": 0.84224375,
+        "tpr_at_1pct_fpr": 0.1475,
+        "tpr_at_0p1pct_fpr": 0.0575,
+        "tpr_fixed_thr": 0.35,
+        "fpr_fixed_thr": 0.0525
+      },
+      "cartoon": {
+        "n": 800,
+        "auc": 0.8908625,
+        "tpr_at_1pct_fpr": 0.2975,
+        "tpr_at_0p1pct_fpr": 0.0025,
+        "tpr_fixed_thr": 0.0275,
+        "fpr_fixed_thr": 0.0025
+      },
+      "photo": {
+        "n": 800,
+        "auc": 0.8189625,
+        "tpr_at_1pct_fpr": 0.105,
+        "tpr_at_0p1pct_fpr": 0.0525,
+        "tpr_fixed_thr": 0.36,
+        "fpr_fixed_thr": 0.0575
+      },
+      "sketch": {
+        "n": 800,
+        "auc": 0.89721875,
+        "tpr_at_1pct_fpr": 0.345,
+        "tpr_at_0p1pct_fpr": 0.2125,
+        "tpr_fixed_thr": 0.0025,
+        "fpr_fixed_thr": 0.0
+      }
+    },
+    "6 adversarial": {
+      "clean positives detected": 0.4,
+      "PGD-10 eps=0.5/255": 0.0,
+      "PGD-10 eps=1.0/255": 0.0,
+      "PGD-10 eps=2.0/255": 0.0
+    }
+  },
+  "breakdown": {
+    "in-distribution": {
+      "clean": {
+        "n": 52,
+        "flagged": 0.019230769230769232,
+        "label": 0
+      },
+      "dct_qim>dct_qim": {
+        "n": 7,
+        "flagged": 0.14285714285714285,
+        "label": 1
+      },
+      "dct_qim>dwt_qim": {
+        "n": 9,
+        "flagged": 0.6666666666666666,
+        "label": 1
+      },
+      "dct_qim>fft_ring": {
+        "n": 8,
+        "flagged": 0.125,
+        "label": 1
+      },
+      "dct_qim>ss_spatial": {
+        "n": 7,
+        "flagged": 0.42857142857142855,
+        "label": 1
+      },
+      "dwt_qim>dct_qim": {
+        "n": 7,
+        "flagged": 0.42857142857142855,
+        "label": 1
+      },
+      "dwt_qim>dwt_qim": {
+        "n": 5,
+        "flagged": 0.6,
+        "label": 1
+      },
+      "dwt_qim>fft_ring": {
+        "n": 6,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dwt_qim>ss_spatial": {
+        "n": 6,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "fft_ring>dct_qim": {
+        "n": 7,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "fft_ring>dwt_qim": {
+        "n": 6,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "fft_ring>fft_ring": {
+        "n": 6,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "fft_ring>ss_spatial": {
+        "n": 3,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "single:dct_qim": {
+        "n": 14,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:dwt_qim": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:fft_ring": {
+        "n": 13,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:ss_spatial": {
+        "n": 13,
+        "flagged": 0.07692307692307693,
+        "label": 0
+      },
+      "ss_spatial>dct_qim": {
+        "n": 5,
+        "flagged": 0.2,
+        "label": 1
+      },
+      "ss_spatial>dwt_qim": {
+        "n": 4,
+        "flagged": 1.0,
+        "label": 1
+      },
+      "ss_spatial>fft_ring": {
+        "n": 6,
+        "flagged": 0.3333333333333333,
+        "label": 1
+      },
+      "ss_spatial>ss_spatial": {
+        "n": 8,
+        "flagged": 0.125,
+        "label": 1
+      }
+    },
+    "unseen attacker": {
+      "clean": {
+        "n": 52,
+        "flagged": 0.019230769230769232,
+        "label": 0
+      },
+      "dct_qim>dct_svd": {
+        "n": 10,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dct_qim>nmp_freq": {
+        "n": 11,
+        "flagged": 0.18181818181818182,
+        "label": 1
+      },
+      "dct_qim>svd_qim": {
+        "n": 10,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dwt_qim>dct_svd": {
+        "n": 7,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dwt_qim>nmp_freq": {
+        "n": 9,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dwt_qim>svd_qim": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "fft_ring>dct_svd": {
+        "n": 7,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "fft_ring>nmp_freq": {
+        "n": 11,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "fft_ring>svd_qim": {
+        "n": 4,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "single:dct_qim": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:dct_svd": {
+        "n": 7,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:dwt_qim": {
+        "n": 7,
+        "flagged": 0.14285714285714285,
+        "label": 0
+      },
+      "single:fft_ring": {
+        "n": 5,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:nmp_freq": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:ss_spatial": {
+        "n": 6,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:svd_qim": {
+        "n": 7,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "ss_spatial>dct_svd": {
+        "n": 9,
+        "flagged": 0.3333333333333333,
+        "label": 1
+      },
+      "ss_spatial>nmp_freq": {
+        "n": 5,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "ss_spatial>svd_qim": {
+        "n": 9,
+        "flagged": 0.0,
+        "label": 1
+      }
+    },
+    "unseen both": {
+      "clean": {
+        "n": 52,
+        "flagged": 0.019230769230769232,
+        "label": 0
+      },
+      "dct_svd>dct_svd": {
+        "n": 12,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dct_svd>nmp_freq": {
+        "n": 12,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dct_svd>svd_qim": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "nmp_freq>dct_svd": {
+        "n": 12,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "nmp_freq>nmp_freq": {
+        "n": 13,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "nmp_freq>svd_qim": {
+        "n": 15,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "single:dct_qim": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:dct_svd": {
+        "n": 7,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:dwt_qim": {
+        "n": 7,
+        "flagged": 0.14285714285714285,
+        "label": 0
+      },
+      "single:fft_ring": {
+        "n": 5,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:nmp_freq": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:ss_spatial": {
+        "n": 6,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:svd_qim": {
+        "n": 7,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "svd_qim>dct_svd": {
+        "n": 9,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "svd_qim>nmp_freq": {
+        "n": 11,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "svd_qim>svd_qim": {
+        "n": 8,
+        "flagged": 0.0,
+        "label": 1
+      }
+    }
+  }
+}

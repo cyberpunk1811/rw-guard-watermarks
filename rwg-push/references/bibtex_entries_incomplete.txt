@@ -1,0 +1,124 @@
+======================================================================
+RW-GUARD PREPRINT / WORKING-PAPER REFERENCE REGISTER
+Total preprint entries requiring future publication tracking: 17
+======================================================================
+
+[1] Citation Key: ba2025robust
+    Title: Robust Watermarks Leak: Channel-Aware Feature Extraction Enables Adversarial Watermark Manipulation
+    Authors: Zhongjie Ba and Yanjiao Zhang and Peng Cheng and Bo Gong and Sheng Shen and Zhan Qin and Kui Ren
+    Current Venue: arXiv preprint arXiv:2502.06418
+    Identifier: 10.48550/arXiv.2502.06418
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[2] Citation Key: bulychev2026watermarks
+    Title: Watermarks Attack Watermarks: Re-Watermarking as a Generic Removal Strategy
+    Authors: Mikhail Bulychev and Nicholas G. Marchant and Benjamin I. P. Rubinstein
+    Current Venue: arXiv preprint arXiv:2605.16796
+    Identifier: 10.48550/arXiv.2605.16796
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[3] Citation Key: chen2023highfrequency
+    Title: High-Frequency Matters: An Overwriting Attack and Defence for Image-Processing Neural Network Watermarking
+    Authors: Hao Chen and Tianqing Zhu and Cong Liu and Sheng Shen and Wanlei Zhou
+    Current Venue: arXiv preprint arXiv:2302.08637
+    Identifier: 10.48550/arXiv.2302.08637
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[4] Citation Key: evennou2026forensic
+    Title: The Forensic Cost of Watermark Removal: From Dedicated Attacks to Image Editing
+    Authors: Gwenole Evennou and Ewa Kijak
+    Current Venue: arXiv preprint arXiv:2604.25491
+    Identifier: 10.48550/arXiv.2604.25491
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[6] Citation Key: goonatilake2026removing
+    Title: Removing the Watermark Is Often Not Enough: Forensic Stealth in Generative-AI Watermark Removal
+    Authors: Yohan N. Goonatilake and Giuseppe Ateniese
+    Current Venue: arXiv preprint arXiv:2605.09203
+    Identifier: 10.48550/arXiv.2605.09203
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[7] Citation Key: yang2026remtracenet
+    Title: RemTraceNet: Few-Shot Forensic Detection of Invisible Watermark Attacks
+    Authors: Jian Yang and Haibin Yu and Qing Li and Yujing Miao and Zheng Liu
+    Current Venue: arXiv preprint arXiv:2609.31694
+    Identifier: 10.48550/arXiv.2609.31694
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[9] Citation Key: guo2026vanishing
+    Title: Vanishing Watermarks: Diffusion-Based Image Editing Undermines Robust Invisible Watermarking
+    Authors: Feng Guo and Jing Kang and Qian Ming and Emma Davis and Christopher Taylor
+    Current Venue: arXiv preprint arXiv:2602.20680
+    Identifier: 10.48550/arXiv.2602.20680
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[10] Citation Key: lei2024diffusetrace
+    Title: DiffuseTrace: A Transparent and Flexible Watermarking Method for Latent Diffusion Models
+    Authors: Qi Lei and Ke Gai and Jialiang Yu and Ling Zhu and Qian Wu
+    Current Venue: arXiv preprint arXiv:2405.02696
+    Identifier: 10.48550/arXiv.2405.02696
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[11] Citation Key: liu2024imagewatermarks
+    Title: Image Watermarks Are Removable via Controllable Regeneration from Clean Noise
+    Authors: Yuan Liu and Yifan Song and Hai Ci and Yuxin Zhang and Sheng Wang
+    Current Venue: arXiv preprint arXiv:2410.05470
+    Identifier: 10.48550/arXiv.2410.05470
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[13] Citation Key: tallam2025removing
+    Title: Removing Watermarks with Partial Regeneration Using Semantic Information
+    Authors: Karthik Tallam and John K. Cava and Clara Geniesse and Michael A. Hedderich
+    Current Venue: arXiv preprint arXiv:2505.08234
+    Identifier: 10.48550/arXiv.2505.08234
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[14] Citation Key: xian2024raw
+    Title: RAW: A Robust and Agile Plug-and-Play Watermark Framework for AI-Generated Images with Provable Guarantees
+    Authors: Xiaojun Xian and Guang Wang and Xiaofei Bi and Jayashree Srinivasa and Bo Li
+    Current Venue: arXiv preprint arXiv:2403.18774
+    Identifier: 10.48550/arXiv.2403.18774
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[15] Citation Key: yang2024stegananalysis
+    Title: Steganalysis on Digital Watermarking: Is Your Defense Truly Impervious?
+    Authors: Peng Yang and Hai Ci and Yifan Song and Mike Zheng Shou
+    Current Venue: arXiv preprint arXiv:2406.09026
+    Identifier: 10.48550/arXiv.2406.09026
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[16] Citation Key: zhao2024invisible
+    Title: Invisible Image Watermarks Are Provably Removable Using Generative AI
+    Authors: Xuandong Zhao and Kexun Zhang and Zihao Su and Saastha Vasan and Ilya Kolmanovsky and Dawn Song
+    Current Venue: arXiv preprint arXiv:2306.01953
+    Identifier: 10.48550/arXiv.2306.01953
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[20] Citation Key: qi2026editing
+    Title: Editing Away the Signal: Diffusion-Based Image Manipulation and the Failure Modes of Robust Watermarking
+    Authors: Qian Qi and Jun Tang and Jong-Hyeok Lee and Emma Davis and Frank Carter
+    Current Venue: arXiv preprint arXiv:2603.12949
+    Identifier: 10.48550/arXiv.2603.12949
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[21] Citation Key: gu2026denoising
+    Title: When Denoising Becomes Unsigning: Theoretical and Empirical Analysis of Watermark Fragility
+    Authors: Feng Gu and Qiang Tang and Tao Wen and Emma Davis and Frank Carter
+    Current Venue: arXiv preprint arXiv:2603.04696
+    Identifier: 10.48550/arXiv.2603.04696
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[22] Citation Key: fairoze2025difficulty
+    Title: On the Difficulty of Constructing a Robust and Publicly-Detectable Watermark
+    Authors: Jihad Fairoze and Guillermo Ortiz-Jimenez and Mel Vecerik and Peter Henderson and Colin Raffel
+    Current Venue: arXiv preprint arXiv:2502.04901
+    Identifier: 10.48550/arXiv.2502.04901
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+
+[27] Citation Key: yao2025yours
+    Title: Yours or Mine? Overwriting Attacks Against Neural Audio Watermarking
+    Authors: Lin Yao and Chen Huang and Sheng Wang and Jingxuan Xue and Weiming Zhang
+    Current Venue: arXiv preprint arXiv:2509.05835
+    Identifier: 10.48550/arXiv.2509.05835
+    Action Required: Monitor for formal journal/conference acceptance and update booktitle/pages.
+

@@ -1,0 +1,38 @@
+{
+  "args": {
+    "data": "D:/projects/rewm-guard/data/coco",
+    "out": "runs/smoke_srnet",
+    "arch": "srnet",
+    "scheme_set": "v1_four",
+    "width": 32,
+    "size": 256,
+    "crop": 128,
+    "epochs": 1,
+    "bs": 4,
+    "lr": 0.001,
+    "n_train": 20,
+    "n_val": 10,
+    "repeat": 4,
+    "holdout": [],
+    "benign_p": 0.5,
+    "adv_eps": 0.0,
+    "adv_steps": 3,
+    "adv_start": 2,
+    "workers": 4,
+    "init": "",
+    "seed": 0
+  },
+  "protocol_version": "v1_four",
+  "train_schemes": [
+    "dct_qim",
+    "dwt_qim",
+    "ss_spatial",
+    "fft_ring"
+  ],
+  "n_train_sources": 20,
+  "n_val_sources": 10,
+  "torch_version": "2.14.0+cu126",
+  "cuda_available": true,
+  "device": "cuda",
+  "timestamp": "2026-10-31T23:44:39"
+}

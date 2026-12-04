@@ -1,0 +1,4 @@
+# Missing Original Artifact Notice — `05_PACS`
+
+- **Missing original per-sample prediction arrays**: Neither `pacs_calibration.py` nor `evaluate.py` archived standalone per-sample `.npz`/`.csv` score arrays for the PACS domain evaluations; only domain-level aggregate JSONs were archived (`results/final_primary/pacs_results.json` and `audit/final_consolidated_results.json`).
+- **Missing backing evidence for `experiment_1_ablation_baseline`**: The AUCs `0.8312 / 0.7145 / 0.6821 / 0.6418` in `results/final_primary/pacs_reconciliation.json` were hardcoded inside `scripts/remediation/reconcile_multi_seed_and_pacs.py` with no underlying archived log or checkpoint output matching those values.

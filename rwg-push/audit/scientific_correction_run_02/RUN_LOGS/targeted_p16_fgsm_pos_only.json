@@ -1,0 +1,18 @@
+{
+  "primary_7scheme_te500": {
+    "model": "rwguard_final_7scheme.pt",
+    "n_samples": 1000,
+    "clean_auc": 0.855564,
+    "positives_only_fgsm_eps1_auc": 0.573376,
+    "positives_only_fgsm_pos_mean_logit": -1.103873407734558,
+    "positives_only_fgsm_neg_mean_logit": -1.5540610475018621
+  },
+  "adv_eps1_te500": {
+    "model": "runs/adv_eps1/best.pt",
+    "n_samples": 1000,
+    "clean_auc": 0.805232,
+    "positives_only_fgsm_eps1_auc": 0.993936,
+    "positives_only_fgsm_pos_mean_logit": 7.1710395980626345,
+    "positives_only_fgsm_neg_mean_logit": -1.4386797294802964
+  }
+}

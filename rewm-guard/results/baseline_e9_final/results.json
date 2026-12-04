@@ -1,0 +1,463 @@
+{
+  "results": {
+    "threshold": 1.1413229703903198,
+    "1 in-distribution": {
+      "COCO 256px (seen schemes)": {
+        "n": 3000,
+        "auc": 0.8585848888888888,
+        "tpr_at_1pct_fpr": 0.16466666666666666,
+        "tpr_at_0p1pct_fpr": 0.04533333333333334,
+        "tpr_fixed_thr": 0.2946666666666667,
+        "fpr_fixed_thr": 0.035333333333333335
+      }
+    },
+    "2 benign post-processing": {
+      "none": {
+        "n": 3000,
+        "auc": 0.8769786666666667,
+        "tpr_at_1pct_fpr": 0.194,
+        "tpr_at_0p1pct_fpr": 0.050666666666666665,
+        "tpr_fixed_thr": 0.35,
+        "fpr_fixed_thr": 0.04133333333333333
+      },
+      "jpeg95": {
+        "n": 3000,
+        "auc": 0.8634482222222222,
+        "tpr_at_1pct_fpr": 0.12,
+        "tpr_at_0p1pct_fpr": 0.04066666666666666,
+        "tpr_fixed_thr": 0.31666666666666665,
+        "fpr_fixed_thr": 0.03333333333333333
+      },
+      "jpeg85": {
+        "n": 3000,
+        "auc": 0.8529271111111111,
+        "tpr_at_1pct_fpr": 0.17066666666666666,
+        "tpr_at_0p1pct_fpr": 0.048666666666666664,
+        "tpr_fixed_thr": 0.19866666666666666,
+        "fpr_fixed_thr": 0.015333333333333332
+      },
+      "jpeg75": {
+        "n": 3000,
+        "auc": 0.8455311111111111,
+        "tpr_at_1pct_fpr": 0.14066666666666666,
+        "tpr_at_0p1pct_fpr": 0.026,
+        "tpr_fixed_thr": 0.15533333333333332,
+        "fpr_fixed_thr": 0.012666666666666666
+      },
+      "noise1": {
+        "n": 3000,
+        "auc": 0.8708524444444444,
+        "tpr_at_1pct_fpr": 0.206,
+        "tpr_at_0p1pct_fpr": 0.050666666666666665,
+        "tpr_fixed_thr": 0.342,
+        "fpr_fixed_thr": 0.03933333333333333
+      },
+      "noise2": {
+        "n": 3000,
+        "auc": 0.8615768888888888,
+        "tpr_at_1pct_fpr": 0.194,
+        "tpr_at_0p1pct_fpr": 0.05266666666666667,
+        "tpr_fixed_thr": 0.3526666666666667,
+        "fpr_fixed_thr": 0.04533333333333334
+      },
+      "blur0.5": {
+        "n": 3000,
+        "auc": 0.8684297777777777,
+        "tpr_at_1pct_fpr": 0.15133333333333332,
+        "tpr_at_0p1pct_fpr": 0.06266666666666666,
+        "tpr_fixed_thr": 0.17733333333333334,
+        "fpr_fixed_thr": 0.014666666666666666
+      },
+      "bright": {
+        "n": 3000,
+        "auc": 0.8299695555555555,
+        "tpr_at_1pct_fpr": 0.164,
+        "tpr_at_0p1pct_fpr": 0.04733333333333333,
+        "tpr_fixed_thr": 0.24933333333333332,
+        "fpr_fixed_thr": 0.027333333333333334
+      }
+    },
+    "3 resolution": {
+      "128px": {
+        "n": 3000,
+        "auc": 0.8603968888888889,
+        "tpr_at_1pct_fpr": 0.10933333333333334,
+        "tpr_at_0p1pct_fpr": 0.035333333333333335,
+        "tpr_fixed_thr": 0.37333333333333335,
+        "fpr_fixed_thr": 0.05
+      },
+      "256px": {
+        "n": 3000,
+        "auc": 0.8585848888888888,
+        "tpr_at_1pct_fpr": 0.16466666666666666,
+        "tpr_at_0p1pct_fpr": 0.04533333333333334,
+        "tpr_fixed_thr": 0.2946666666666667,
+        "fpr_fixed_thr": 0.035333333333333335
+      },
+      "384px": {
+        "n": 3000,
+        "auc": 0.8591928888888889,
+        "tpr_at_1pct_fpr": 0.19066666666666668,
+        "tpr_at_0p1pct_fpr": 0.048,
+        "tpr_fixed_thr": 0.22933333333333333,
+        "fpr_fixed_thr": 0.014666666666666666
+      }
+    },
+    "4 unseen scheme": {
+      "unseen attacker ['nmp_freq', 'svd_qim', 'dct_svd']": {
+        "n": 3000,
+        "auc": 0.8171675555555555,
+        "tpr_at_1pct_fpr": 0.030666666666666665,
+        "tpr_at_0p1pct_fpr": 0.008666666666666666,
+        "tpr_fixed_thr": 0.07733333333333334,
+        "fpr_fixed_thr": 0.024
+      },
+      "unseen victim+attacker ['nmp_freq', 'svd_qim', 'dct_svd']": {
+        "n": 3000,
+        "auc": 0.580184,
+        "tpr_at_1pct_fpr": 0.0006666666666666666,
+        "tpr_at_0p1pct_fpr": 0.0,
+        "tpr_fixed_thr": 0.0033333333333333335,
+        "fpr_fixed_thr": 0.024
+      }
+    },
+    "5 cross-domain (PACS)": {
+      "art_painting": {
+        "n": 800,
+        "auc": 0.84224375,
+        "tpr_at_1pct_fpr": 0.1475,
+        "tpr_at_0p1pct_fpr": 0.0575,
+        "tpr_fixed_thr": 0.35,
+        "fpr_fixed_thr": 0.0525
+      },
+      "cartoon": {
+        "n": 800,
+        "auc": 0.8908625,
+        "tpr_at_1pct_fpr": 0.2975,
+        "tpr_at_0p1pct_fpr": 0.0025,
+        "tpr_fixed_thr": 0.0275,
+        "fpr_fixed_thr": 0.0025
+      },
+      "photo": {
+        "n": 800,
+        "auc": 0.8189625,
+        "tpr_at_1pct_fpr": 0.105,
+        "tpr_at_0p1pct_fpr": 0.0525,
+        "tpr_fixed_thr": 0.36,
+        "fpr_fixed_thr": 0.0575
+      },
+      "sketch": {
+        "n": 800,
+        "auc": 0.89721875,
+        "tpr_at_1pct_fpr": 0.345,
+        "tpr_at_0p1pct_fpr": 0.2125,
+        "tpr_fixed_thr": 0.0025,
+        "fpr_fixed_thr": 0.0
+      }
+    },
+    "6 adversarial": {
+      "clean positives detected": 0.4,
+      "PGD-10 eps=0.5/255": 0.0,
+      "PGD-10 eps=1.0/255": 0.0,
+      "PGD-10 eps=2.0/255": 0.0
+    }
+  },
+  "breakdown": {
+    "in-distribution": {
+      "clean": {
+        "n": 762,
+        "flagged": 0.003937007874015748,
+        "label": 0
+      },
+      "dct_qim>dct_qim": {
+        "n": 94,
+        "flagged": 0.2765957446808511,
+        "label": 1
+      },
+      "dct_qim>dwt_qim": {
+        "n": 110,
+        "flagged": 0.5181818181818182,
+        "label": 1
+      },
+      "dct_qim>fft_ring": {
+        "n": 105,
+        "flagged": 0.21904761904761905,
+        "label": 1
+      },
+      "dct_qim>ss_spatial": {
+        "n": 79,
+        "flagged": 0.4177215189873418,
+        "label": 1
+      },
+      "dwt_qim>dct_qim": {
+        "n": 80,
+        "flagged": 0.4375,
+        "label": 1
+      },
+      "dwt_qim>dwt_qim": {
+        "n": 110,
+        "flagged": 0.23636363636363636,
+        "label": 1
+      },
+      "dwt_qim>fft_ring": {
+        "n": 98,
+        "flagged": 0.22448979591836735,
+        "label": 1
+      },
+      "dwt_qim>ss_spatial": {
+        "n": 88,
+        "flagged": 0.3522727272727273,
+        "label": 1
+      },
+      "fft_ring>dct_qim": {
+        "n": 106,
+        "flagged": 0.2169811320754717,
+        "label": 1
+      },
+      "fft_ring>dwt_qim": {
+        "n": 96,
+        "flagged": 0.22916666666666666,
+        "label": 1
+      },
+      "fft_ring>fft_ring": {
+        "n": 83,
+        "flagged": 0.012048192771084338,
+        "label": 1
+      },
+      "fft_ring>ss_spatial": {
+        "n": 97,
+        "flagged": 0.1958762886597938,
+        "label": 1
+      },
+      "single:dct_qim": {
+        "n": 172,
+        "flagged": 0.06395348837209303,
+        "label": 0
+      },
+      "single:dwt_qim": {
+        "n": 178,
+        "flagged": 0.15730337078651685,
+        "label": 0
+      },
+      "single:fft_ring": {
+        "n": 201,
+        "flagged": 0.004975124378109453,
+        "label": 0
+      },
+      "single:ss_spatial": {
+        "n": 187,
+        "flagged": 0.053475935828877004,
+        "label": 0
+      },
+      "ss_spatial>dct_qim": {
+        "n": 95,
+        "flagged": 0.43157894736842106,
+        "label": 1
+      },
+      "ss_spatial>dwt_qim": {
+        "n": 101,
+        "flagged": 0.44554455445544555,
+        "label": 1
+      },
+      "ss_spatial>fft_ring": {
+        "n": 72,
+        "flagged": 0.16666666666666666,
+        "label": 1
+      },
+      "ss_spatial>ss_spatial": {
+        "n": 86,
+        "flagged": 0.3023255813953488,
+        "label": 1
+      }
+    },
+    "unseen attacker": {
+      "clean": {
+        "n": 762,
+        "flagged": 0.003937007874015748,
+        "label": 0
+      },
+      "dct_qim>dct_svd": {
+        "n": 127,
+        "flagged": 0.10236220472440945,
+        "label": 1
+      },
+      "dct_qim>nmp_freq": {
+        "n": 131,
+        "flagged": 0.09923664122137404,
+        "label": 1
+      },
+      "dct_qim>svd_qim": {
+        "n": 130,
+        "flagged": 0.06153846153846154,
+        "label": 1
+      },
+      "dwt_qim>dct_svd": {
+        "n": 127,
+        "flagged": 0.07086614173228346,
+        "label": 1
+      },
+      "dwt_qim>nmp_freq": {
+        "n": 116,
+        "flagged": 0.16379310344827586,
+        "label": 1
+      },
+      "dwt_qim>svd_qim": {
+        "n": 133,
+        "flagged": 0.08270676691729323,
+        "label": 1
+      },
+      "fft_ring>dct_svd": {
+        "n": 108,
+        "flagged": 0.009259259259259259,
+        "label": 1
+      },
+      "fft_ring>nmp_freq": {
+        "n": 140,
+        "flagged": 0.02142857142857143,
+        "label": 1
+      },
+      "fft_ring>svd_qim": {
+        "n": 134,
+        "flagged": 0.007462686567164179,
+        "label": 1
+      },
+      "single:dct_qim": {
+        "n": 106,
+        "flagged": 0.04716981132075472,
+        "label": 0
+      },
+      "single:dct_svd": {
+        "n": 116,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:dwt_qim": {
+        "n": 86,
+        "flagged": 0.18604651162790697,
+        "label": 0
+      },
+      "single:fft_ring": {
+        "n": 97,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:nmp_freq": {
+        "n": 116,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:ss_spatial": {
+        "n": 115,
+        "flagged": 0.10434782608695652,
+        "label": 0
+      },
+      "single:svd_qim": {
+        "n": 102,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "ss_spatial>dct_svd": {
+        "n": 98,
+        "flagged": 0.1326530612244898,
+        "label": 1
+      },
+      "ss_spatial>nmp_freq": {
+        "n": 133,
+        "flagged": 0.07518796992481203,
+        "label": 1
+      },
+      "ss_spatial>svd_qim": {
+        "n": 123,
+        "flagged": 0.12195121951219512,
+        "label": 1
+      }
+    },
+    "unseen both": {
+      "clean": {
+        "n": 762,
+        "flagged": 0.003937007874015748,
+        "label": 0
+      },
+      "dct_svd>dct_svd": {
+        "n": 146,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "dct_svd>nmp_freq": {
+        "n": 192,
+        "flagged": 0.005208333333333333,
+        "label": 1
+      },
+      "dct_svd>svd_qim": {
+        "n": 174,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "nmp_freq>dct_svd": {
+        "n": 158,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "nmp_freq>nmp_freq": {
+        "n": 169,
+        "flagged": 0.005917159763313609,
+        "label": 1
+      },
+      "nmp_freq>svd_qim": {
+        "n": 170,
+        "flagged": 0.01764705882352941,
+        "label": 1
+      },
+      "single:dct_qim": {
+        "n": 106,
+        "flagged": 0.04716981132075472,
+        "label": 0
+      },
+      "single:dct_svd": {
+        "n": 116,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:dwt_qim": {
+        "n": 86,
+        "flagged": 0.18604651162790697,
+        "label": 0
+      },
+      "single:fft_ring": {
+        "n": 97,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:nmp_freq": {
+        "n": 116,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "single:ss_spatial": {
+        "n": 115,
+        "flagged": 0.10434782608695652,
+        "label": 0
+      },
+      "single:svd_qim": {
+        "n": 102,
+        "flagged": 0.0,
+        "label": 0
+      },
+      "svd_qim>dct_svd": {
+        "n": 156,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "svd_qim>nmp_freq": {
+        "n": 159,
+        "flagged": 0.0,
+        "label": 1
+      },
+      "svd_qim>svd_qim": {
+        "n": 176,
+        "flagged": 0.0,
+        "label": 1
+      }
+    }
+  }
+}

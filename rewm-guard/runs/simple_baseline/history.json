@@ -1,0 +1,92 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.7040249282519022,
+    "train_acc": 0.49933333333333335,
+    "val_auc": 0.5000444444444444,
+    "val_tpr_at_1pct_fpr": 0.013333333333333334,
+    "seconds": 318.90890431404114,
+    "adversarial": false
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.6978180621465048,
+    "train_acc": 0.49816666666666665,
+    "val_auc": 0.49933333333333335,
+    "val_tpr_at_1pct_fpr": 0.01,
+    "seconds": 315.25924015045166,
+    "adversarial": false
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.6966501592000326,
+    "train_acc": 0.497,
+    "val_auc": 0.49875555555555556,
+    "val_tpr_at_1pct_fpr": 0.013333333333333334,
+    "seconds": 317.898432970047,
+    "adversarial": false
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.6954451847076416,
+    "train_acc": 0.5025,
+    "val_auc": 0.5019444444444444,
+    "val_tpr_at_1pct_fpr": 0.013333333333333334,
+    "seconds": 314.3281669616699,
+    "adversarial": false
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.6945823012987773,
+    "train_acc": 0.5005833333333334,
+    "val_auc": 0.49864444444444445,
+    "val_tpr_at_1pct_fpr": 0.01,
+    "seconds": 314.58178758621216,
+    "adversarial": false
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.6947110608418783,
+    "train_acc": 0.5046666666666667,
+    "val_auc": 0.5011666666666666,
+    "val_tpr_at_1pct_fpr": 0.01,
+    "seconds": 316.480188369751,
+    "adversarial": false
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.6940120043754577,
+    "train_acc": 0.5059166666666667,
+    "val_auc": 0.5001555555555556,
+    "val_tpr_at_1pct_fpr": 0.01,
+    "seconds": 317.61068201065063,
+    "adversarial": false
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.6938010096549988,
+    "train_acc": 0.49733333333333335,
+    "val_auc": 0.5005666666666667,
+    "val_tpr_at_1pct_fpr": 0.013333333333333334,
+    "seconds": 314.0229561328888,
+    "adversarial": false
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.6936345551808675,
+    "train_acc": 0.49183333333333334,
+    "val_auc": 0.49914444444444445,
+    "val_tpr_at_1pct_fpr": 0.01,
+    "seconds": 314.808203458786,
+    "adversarial": false
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.6933770834604899,
+    "train_acc": 0.49383333333333335,
+    "val_auc": 0.49951111111111113,
+    "val_tpr_at_1pct_fpr": 0.006666666666666667,
+    "seconds": 313.0722918510437,
+    "adversarial": false
+  }
+]

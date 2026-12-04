@@ -1,0 +1,5 @@
+Passive detection targets second watermark embedding without extraction keys.
+Seven classical watermarking schemes support matched forensic evaluation.
+Test ROC-AUC is 0.8543 across 1,500 independent MS-COCO image sources.
+Strict 1% test-FPR sensitivity reaches only 7.87% under realistic variance.
+Domain calibration drift and white-box PGD-10 evasion limit deployment.

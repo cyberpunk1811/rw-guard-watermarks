@@ -1,0 +1,31 @@
+returncode=0
+--- STDOUT ---
+
+--- STDERR ---
+test_eval_dataset_sample_reproducibility (test_determinism.TestDeterminism.test_eval_dataset_sample_reproducibility) ... ok
+test_split_paths_deterministic (test_determinism.TestDeterminism.test_split_paths_deterministic) ... ok
+test_split_paths_isolation (test_determinism.TestDeterminism.test_split_paths_isolation) ... ok
+test_feature_extraction_dimension_and_finite (test_integration_faculty.TestFacultyIntegrations.test_feature_extraction_dimension_and_finite) ... ok
+test_four_attack_outcome_categories (test_integration_faculty.TestFacultyIntegrations.test_four_attack_outcome_categories) ... ok
+test_grouped_source_bootstrap_reproducibility (test_integration_faculty.TestFacultyIntegrations.test_grouped_source_bootstrap_reproducibility) ... ok
+test_strength_matching_binary_search (test_integration_faculty.TestFacultyIntegrations.test_strength_matching_binary_search) ... ok
+test_bootstrap_ci (test_metrics.TestMetrics.test_bootstrap_ci) ... ok
+test_rates_at (test_metrics.TestMetrics.test_rates_at) ... ok
+test_roc_auc_chance (test_metrics.TestMetrics.test_roc_auc_chance) ... ok
+test_roc_auc_inverted (test_metrics.TestMetrics.test_roc_auc_inverted) ... ok
+test_roc_auc_perfect (test_metrics.TestMetrics.test_roc_auc_perfect) ... ok
+test_summarize_format (test_metrics.TestMetrics.test_summarize_format) ... ok
+test_threshold_at_fpr (test_metrics.TestMetrics.test_threshold_at_fpr) ... ok
+test_all_architectures_forward (test_models.TestModels.test_all_architectures_forward) ... ok
+test_highpass_filter_shape_and_range (test_models.TestModels.test_highpass_filter_shape_and_range) ... ok
+test_resolution_invariance (test_models.TestModels.test_resolution_invariance) ... ok
+test_classify_attack_outcome_logic (test_outcomes.TestOutcomes.test_classify_attack_outcome_logic) ... ok
+test_compute_bit_accuracy (test_outcomes.TestOutcomes.test_compute_bit_accuracy) ... ok
+test_all_seven_schemes_embed_and_extract (test_watermarks.TestWatermarks.test_all_seven_schemes_embed_and_extract) ... ok
+test_same_scheme_overwriting (test_watermarks.TestWatermarks.test_same_scheme_overwriting) ... ok
+test_stegastamp_embed_and_decode (test_watermarks.TestWatermarks.test_stegastamp_embed_and_decode) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 23.583s
+
+OK

@@ -1,0 +1,83 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.7604389192263286,
+    "train_acc": 0.51375,
+    "val_auc": 0.6048222222222223,
+    "val_tpr_at_1pct_fpr": 0.01,
+    "seconds": 333.78289675712585,
+    "adversarial": false
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.668632954120636,
+    "train_acc": 0.6069166666666667,
+    "val_auc": 0.7503333333333333,
+    "val_tpr_at_1pct_fpr": 0.02,
+    "seconds": 294.5664486885071,
+    "adversarial": false
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.6082128159205119,
+    "train_acc": 0.6735,
+    "val_auc": 0.8066333333333333,
+    "val_tpr_at_1pct_fpr": 0.1,
+    "seconds": 296.0346350669861,
+    "adversarial": false
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.5700205972989401,
+    "train_acc": 0.7101666666666666,
+    "val_auc": 0.7826777777777778,
+    "val_tpr_at_1pct_fpr": 0.11666666666666667,
+    "seconds": 294.7091374397278,
+    "adversarial": false
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.5500561192035675,
+    "train_acc": 0.7254166666666667,
+    "val_auc": 0.8199444444444445,
+    "val_tpr_at_1pct_fpr": 0.07333333333333333,
+    "seconds": 295.0337710380554,
+    "adversarial": false
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.5294842449029287,
+    "train_acc": 0.738,
+    "val_auc": 0.8524,
+    "val_tpr_at_1pct_fpr": 0.17,
+    "seconds": 297.9461872577667,
+    "adversarial": false
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.5237873598734538,
+    "train_acc": 0.7396666666666667,
+    "val_auc": 0.8439,
+    "val_tpr_at_1pct_fpr": 0.17333333333333334,
+    "seconds": 295.2524070739746,
+    "adversarial": false
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.5102150054772695,
+    "train_acc": 0.7504166666666666,
+    "val_auc": 0.8509,
+    "val_tpr_at_1pct_fpr": 0.07333333333333333,
+    "seconds": 294.91168189048767,
+    "adversarial": false
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.5123970273335775,
+    "train_acc": 0.7459166666666667,
+    "val_auc": 0.8601888888888889,
+    "val_tpr_at_1pct_fpr": 0.20666666666666667,
+    "seconds": 376.5579824447632,
+    "adversarial": false
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "source_script": "sanity_check.py (lines 57-70)",
+  "source_image": "list_images('data/coco')[0] -> 000000000139.jpg resized to 256x256",
+  "seed": 0,
+  "rows_shown": [
+    "dct_qim>dct_qim",
+    "dct_qim>fft_ring",
+    "ss_spatial>dwt_qim"
+  ],
+  "columns": [
+    "clean_original",
+    "victim_watermarked_w1",
+    "double_watermarked_w12",
+    "amplified_residual_12x_abs_diff"
+  ]
+}

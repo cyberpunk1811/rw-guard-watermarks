@@ -1,0 +1,14 @@
+metric_group,item,count,origin_status,provenance_file
+Cross-split screening,train-val pairs screened,1500000,ORIGINAL_JSON,audit/data_leakage/06_near_duplicate_summary.json
+Cross-split screening,train-test pairs screened,4500000,ORIGINAL_JSON,audit/data_leakage/06_near_duplicate_summary.json
+Cross-split screening,val-test pairs screened,750000,ORIGINAL_JSON,audit/data_leakage/06_near_duplicate_summary.json
+Cross-split screening,total cross-split pairs screened,6750000,ORIGINAL_JSON,audit/data_leakage/06_near_duplicate_summary.json
+Exact duplicates,cross-split exact SHA-256 duplicates,0,ORIGINAL_CSV,audit/data_leakage/04_exact_duplicate_pairs.csv
+Screening candidates (min<=10),total candidate pairs,894,ORIGINAL_CSV,audit/data_leakage/06_near_duplicate_review.csv
+Review classification,NEAR_DUPLICATE total,21,ORIGINAL_CSV,audit/data_leakage/06_near_duplicate_review.csv
+Review classification,NEAR_DUPLICATE train-test,15,ORIGINAL_CSV,audit/data_leakage/06_near_duplicate_review.csv
+Review classification,NEAR_DUPLICATE train-val,4,ORIGINAL_CSV,audit/data_leakage/06_near_duplicate_review.csv
+Review classification,NEAR_DUPLICATE val-test,2,ORIGINAL_CSV,audit/data_leakage/06_near_duplicate_review.csv
+Review classification,UNIQUE test sources flagged in NEAR_DUPLICATE,8,VERIFIED_FROM_REVIEW_CSV,audit/data_leakage/06_near_duplicate_review.csv
+Review classification,RELATED_DISTINCT total,294,ORIGINAL_CSV,audit/data_leakage/06_near_duplicate_review.csv
+Review classification,FALSE_POSITIVE total,579,ORIGINAL_CSV,audit/data_leakage/06_near_duplicate_review.csv

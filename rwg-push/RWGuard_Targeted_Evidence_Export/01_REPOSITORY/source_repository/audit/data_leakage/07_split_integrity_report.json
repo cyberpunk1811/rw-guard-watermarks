@@ -1,0 +1,35 @@
+{
+  "dataset_name": "MS-COCO val2017",
+  "total_source_images": 5000,
+  "split_function": "rewm.data.split_paths(paths, seed=0, fractions=(0.6, 0.1, 0.3))",
+  "split_implementation_file": "rewm/data.py:split_paths",
+  "split_algorithm": "NumPy default_rng(seed=0).permutation(5000)",
+  "source_counts": {
+    "training_sources": 3000,
+    "validation_sources_total": 500,
+    "validation_sources_active_calibration": 300,
+    "validation_sources_uncalibrated_buffer": 200,
+    "held_out_test_sources": 1500
+  },
+  "source_overlap_audit": {
+    "train_intersect_val": 0,
+    "train_intersect_test": 0,
+    "val_intersect_test": 0,
+    "all_intersections_zero": true
+  },
+  "derived_samples_accounting": {
+    "test_sources": 1500,
+    "derived_samples_per_source": 2,
+    "negative_controls": 1500,
+    "positive_attacks": 1500,
+    "total_held_out_test_samples": 3000,
+    "label_balance": "50.0% positive / 50.0% negative"
+  },
+  "split_discrepancy_reconciliation": {
+    "historical_claim": "3,200 train / 300 val / 1,500 test",
+    "authoritative_code_reality": "3,000 train / 500 val / 1,500 test",
+    "root_cause": "The historical project report performed naive subtraction (5,000 - 300 - 1,500 = 3,200). In reality, split_paths() in rewm/data.py divides 5,000 sources strictly as 60% train (3,000), 10% val (500), and 30% test (1,500). train.py trains on the 3,000 train images and validates on the first 300 validation images (n_val=300). The held-out test split consists of exactly 1,500 independent source images.",
+    "reconciliation_verdict": "VERIFIED_EXACT"
+  },
+  "split_integrity_verdict": "PASS"
+}

@@ -1,0 +1,137 @@
+=== TABLE 0 ===
+Restriction in reviewed literature	Citation	How the current examination tackles it
+Forensic classifiers gauged only at fixed resolution (256/512 px)		Fully convolutional detector with global pooling, evaluated at 128/256/384 px (G3)
+Photo-trained classifiers fail on non-photorealistic areas		Trained on photographs only; tested on PACS art/cartoon/sketch (G4)
+Watermark-specific detectors do not generalise across the strategies	—	Seven autonomous embedding families; hold-one-scheme-out protocol planned (G1)
+Forensic classifiers evadable by adaptive/optimisation adversaries		White-box PGD check reported unambiguously, spanning failure cases (G5)
+Key-management / fingerprint-database overhead at scale		Classifier is needing no key, decoder or database at inference time (G2)
+Watermark-attack forensics gauged only against clean controls, risking a watermark-presence shortcut		Negatives encompass both clean and singly-watermarked images; shortcut learning formally refuted via logistic regression baseline (AUC 0.571 vs 0.877) and distortion-matched controls.
+
+=== TABLE 1 ===
+Category	Approach	Key citation
+Watermark embedding	Post-hoc deep encoder, decoder (HiDDeN, StegaStamp)	
+Watermark embedding	In-generation / diffusion-native (Stable Signature, Tree-Ring)	
+Evasion / forgery attack	Re-watermarking (overwriting)	
+Evasion / forgery attack	Overwriting attack on image-processing NN watermarks	
+Evasion / forgery attack	Channel-aware fingerprint leakage	
+Evasion / forgery attack	Generative regeneration (DiffPure, CtrlRegen)	
+Forensic detection (WRD)	Deep classifiers for removal artefacts	
+Forensic detection (attack-specific)	Few-shot forensic detection of watermark attacks	
+Watermark-presence detection	Agnostic, key-free presence detection	
+
+=== TABLE 2 ===
+Scheme	Area / operation	Basis
+dct_qim	88 block DCT, QIM on mid-frequency coefficients (JPEG-like)	Post-hoc transform-domain, cf.
+dwt_qim	Two-level Haar DWT, QIM on detail sub-bands	Wavelet-domain watermarking
+ss_spatial	Additive multi-bit spread-spectrum pattern in the pixel domain	Content-agnostic spread-spectrum
+fft_ring	Concentric-ring modulation of Fourier-magnitude	Inspired by ring watermarking
+nmp_freq	Block-DCT QIM restricted to stable “Non-Melting Points”	PECCVAI-inspired simulator  (CVPR 2026), a cheap stand-in approximating PECCVAI's Non-Melting-Point selection with local variance, not a reproduction
+svd_qim	SVD of each 88 block; QIM on dominant singular value	Classic SVD watermarking
+dct_svd	DCT then SVD; QIM on dominant singular value	Hybrid of dct_qim and svd_qim
+stegastamp	Deep learned CNN encoder/decoder (ONNX, 100 bits)	Tancik et al., CVPR 2020 (official 219 MB model)
+trustmark	Diffusion-native / latent neural watermarker	Bui et al., ICCV 2025
+
+=== TABLE 3 ===
+Scheme	PSNR (dB)	Bit accuracy
+dct_qim	40.6	1.000
+dwt_qim	40.7	1.000
+ss_spatial	39.9	0.962
+fft_ring	45.5	1.000
+nmp_freq	46.0	0.944
+svd_qim	44.3	1.000
+dct_svd	45.0	1.000
+
+=== TABLE 4 ===
+Victim > Attacker	Victim bit-acc.	Attacker bit-acc.	Result PSNR (dB)
+dct_qim > dct_qim	0.76	1.00	36.5
+dwt_qim > dwt_qim	0.54	1.00	36.4
+fft_ring > fft_ring	0.52	1.00	44.9
+svd_qim > svd_qim	0.73	1.00	40.8
+dct_svd > dct_svd	0.83	1.00	41.7
+nmp_freq > dct_qim	0.66	1.00	38.8
+dct_qim > dwt_qim	1.00	1.00	36.9
+ss_spatial > ss_spatial	0.99	0.98	36.1
+
+=== TABLE 5 ===
+Item	Value
+Hardware	NVIDIA GeForce GTX 1650 (4 GB), single consumer laptop GPU
+Software	Python 3.13, PyTorch 2.14 (CUDA 12.6), OpenCV, NumPy
+Model	ForensicNet, 2.47M parameters (Section 3.3), plus three ablation/baseline architectures (Section 5.6)
+Optimiser / schedule	AdamW, weight decay 1e-4; OneCycleLR, max lr 1e-3
+Training crop	128128 px, random offset, random horizontal flip
+Batch size	32
+Epochs	15 per run (all 15 epochs, except the TrustMark mixed-training runs of Section 5.10, which also encompass 20-epoch variants were completed by all runs reported below)
+Loss	Binary cross-entropy on the re-watermarked-vs-not logit
+
+=== TABLE 6 ===
+Group	Conditions	Images	Status
+1. In-distribution	1 (seen approaches, 256px)	1,5002	Complete
+2. Gentle post-processing	8 (JPEG3, noise2, blur, brightness, none)	1,5002 each	Complete
+3. Resolution	3 (128/256/384px)	1,5002 each	Complete
+4. Unseen watermark scheme	scheme-expansion test + 2 dedicated hold-one-scheme-out runs	1,5002 + 2(6-strategy retrain)	Complete
+5. Cross-domain (PACS)	4 (photo/art/cartoon/sketch)	4002 each	Complete
+6. Adversarial (PGD-10)	+ 2 adversarially-trained types were undefended by 3  levels	1003 per model	Complete
+
+=== TABLE 7 ===
+Condition	AUC	TPR@1%FPR	TPR@fixed	FPR@fixed
+In-distribution, 256px (seen strategies)	0.859	0.165	0.295	0.035
+128px	0.860	0.109	0.373	0.050
+256px	0.859	0.165	0.295	0.035
+384px	0.859	0.191	0.229	0.015
+No edit	0.877	0.194	0.350	0.041
+JPEG Q95	0.863	0.120	0.317	0.033
+JPEG Q85	0.853	0.171	0.199	0.015
+JPEG Q75	0.846	0.141	0.155	0.013
+Gaussian noise	0.871	0.206	0.342	0.039
+Gaussian noise	0.862	0.194	0.353	0.045
+Gaussian blur	0.868	0.151	0.177	0.015
+Brightness/contrast	0.830	0.164	0.249	0.027
+
+=== TABLE 8 ===
+Experiment	Condition	AUC	TPR@1%FPR	TPR@fixed	FPR@fixed
+(a) scheme-expansion	unseen attacker (3 new methods)	0.817	0.031	0.077	0.024
+(a) scheme-expansion	unseen victim and attacker (3 new approaches)	0.580	0.001	0.003	0.024
+(b) holdout_fft	unseen attacker/victim (fft_ring)	0.821	—	—	—
+(b) holdout_fft	unseen victim and attacker	0.589	—	—	—
+
+=== TABLE 9 ===
+Domain	AUC	TPR@1%FPR	TPR@fixed	FPR@fixed
+photo	0.819	0.105	0.360	0.058
+art painting	0.842	0.147	0.350	0.052
+cartoon	0.891	0.297	0.028 (ECE: 0.340)	0.003
+sketch	0.897	0.345	0.003 (ECE: 0.377)	0.000
+
+=== TABLE 10 ===
+Architecture	Params	High-pass?	Best val. AUC
+ForensicNet (suggested)	2.47M	yes	0.845–0.860
+ForensicNet, no high-pass	2.47M	no	0.515
+SimpleClassifier (plain CNN)	2.4M	no	0.502
+TVResNet-18	11.17M	no	0.503
+SRNet (Steganalysis Residual Network)	9.63M	unpooled stem	0.530 (1 epoch)
+
+=== TABLE 11 ===
+Seed	Best val. AUC
+0	0.8483
+1	0.8473
+2	0.8453
+mean  range	0.847  0.003
+3-Seed Ensemble (mean logit)	0.8673 (+0.0022 gain, 3.0x latency)
+
+=== TABLE 12 ===
+Model	Clean detected	PGD-10,  per 255 detected
+Undefended (reported checkpoint)	0.400	0.000 / 0.000 / 0.000
+Adversarially trained, PGD-3 train /	0.812	0.000 / 0.000 / 0.000
+Adversarially trained, PGD-7 train /	collapsed$^\S$	not appraised (training did not meet)
+
+=== TABLE 13 ===
+Training condition	AUC	TPR@1%FPR	TPR@fixed	FPR@fixed
+TrustMark Zero-shot (Stratified negatives)	0.534 [0.453, 0.605]	0.030	0.030	0.010
+TrustMark Zero-shot (Historical unstratified)	0.696	0.013	0.000	0.007
+TrustMark Mixed Training (p=0.15, adapted)	0.851 [0.796, 0.900]	0.220	0.220	0.010
+StegaStamp Live Validation (ONNX)	100% extraction	51.6% overwrite	PSNR 29.4 dB	Verified
+
+=== TABLE 14 ===
+Method	Task	Data	Metric	Result
+Goonatilake & Ateniese	Removal-attack detection (6 removers)	Natural images	TPR@1%FPR	98%
+Evennou & Kijak	Removal-artefact detection (ConvNeXt)	Natural images	Det.@FPR	92%
+RW-Guard (the current inquiry)	Re-watermarking (overwriting) detection	MS-COCO, 7 approaches, full 1,500-img test	TPR@1%FPR / AUC	16.5% / 0.859

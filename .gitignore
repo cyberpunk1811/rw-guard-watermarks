@@ -1,0 +1,26 @@
+# Python & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+*.pem
+*.key
+
+# Restricted third-party raw datasets (re-acquire via download_data.py)
+rewm-guard/data/coco/
+rewm-guard/data/pacs/
+rewm-guard/data/trustmark_cache/
+rewm-guard/data/val2017.zip
+
+# Temporary Office lock files
+~$*.docx
+~$*.doc

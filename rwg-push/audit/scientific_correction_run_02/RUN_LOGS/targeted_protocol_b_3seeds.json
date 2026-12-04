@@ -1,0 +1,38 @@
+{
+  "seed0": {
+    "best_epoch": 14,
+    "ckpt_val_auc_seed123": 0.8482555555555555,
+    "val_auc_seed777": 0.8566888888888889,
+    "val_tau_seed777": 1.3394016027450562,
+    "test_auc_n3000": 0.8542675555555556,
+    "test_tpr_at_1pct_fpr": 0.07866666666666666,
+    "test_fixed_tpr": 0.18666666666666668,
+    "test_fixed_fpr": 0.03333333333333333
+  },
+  "seed1": {
+    "best_epoch": 15,
+    "ckpt_val_auc_seed123": 0.8472777777777778,
+    "val_auc_seed777": 0.8539222222222222,
+    "val_tau_seed777": 1.4631222486495972,
+    "test_auc_n3000": 0.8544528888888889,
+    "test_tpr_at_1pct_fpr": 0.06466666666666666,
+    "test_fixed_tpr": 0.152,
+    "test_fixed_fpr": 0.02266666666666667
+  },
+  "seed2": {
+    "best_epoch": 15,
+    "ckpt_val_auc_seed123": 0.8452777777777778,
+    "val_auc_seed777": 0.8482666666666666,
+    "val_tau_seed777": 1.348831295967102,
+    "test_auc_n3000": 0.8502937777777778,
+    "test_tpr_at_1pct_fpr": 0.07066666666666667,
+    "test_fixed_tpr": 0.18666666666666668,
+    "test_fixed_fpr": 0.03333333333333333
+  },
+  "summary": {
+    "mean_auc": 0.8530047407407407,
+    "sample_sd_ddof1": 0.0023495908688596755,
+    "pop_sd_ddof0": 0.0019184329110029303,
+    "range": 0.004159111111111113
+  }
+}

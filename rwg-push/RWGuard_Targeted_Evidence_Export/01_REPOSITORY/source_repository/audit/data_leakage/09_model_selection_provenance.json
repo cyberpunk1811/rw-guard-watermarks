@@ -1,0 +1,30 @@
+{
+  "model_architecture": "ForensicNet (2,466,099 parameters)",
+  "training_script": "train.py",
+  "training_source_images": 3000,
+  "training_epochs": 15,
+  "optimizer": "AdamW (lr=0.001, weight_decay=1e-4)",
+  "batch_size": 32,
+  "random_seed": 0,
+  "validation_dataset": "MS-COCO validation split (300 source images, 600 derived samples)",
+  "validation_metric": "ROC-AUC on validation split",
+  "selection_rule": "Checkpoint with highest validation ROC-AUC across 15 epochs",
+  "selected_epoch": 14,
+  "validation_performance_selected_epoch": {
+    "validation_auc": 0.8566888888888889,
+    "validation_tpr_at_tau": 0.17666666666666667,
+    "validation_fpr_at_tau": 0.01
+  },
+  "operating_threshold_calibration": {
+    "method": "Empirical 99th percentile of validation negative scores (target FPR = 0.01)",
+    "calibrated_threshold_value": 1.3394016027450562,
+    "frozen_threshold": 1.3394016
+  },
+  "test_split_access_during_selection": {
+    "test_split_used_in_loss": false,
+    "test_split_used_in_early_stopping": false,
+    "test_split_used_in_hyperparameter_tuning": false,
+    "test_split_used_in_threshold_calibration": false,
+    "verdict": "ZERO_TEST_INFLUENCE_ON_TRAINING_OR_SELECTION"
+  }
+}

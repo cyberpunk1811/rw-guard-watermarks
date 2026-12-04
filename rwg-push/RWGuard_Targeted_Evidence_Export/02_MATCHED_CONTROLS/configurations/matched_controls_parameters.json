@@ -1,0 +1,16 @@
+{
+  "script": "matched_controls.py",
+  "checkpoint": "checkpoints/final/rwguard_final_7scheme.pt",
+  "split_seed": 0,
+  "generation_seed": 42,
+  "n_test_sources": 300,
+  "crop_size": 256,
+  "thr_cli_default": 1.3394,
+  "thr_validation_exact": 1.3394016,
+  "binary_search_tol_mse": 0.1,
+  "binary_search_max_iter": 10,
+  "binary_search_low_mult": 0.2,
+  "binary_search_high_mult": 4.0,
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 42
+}

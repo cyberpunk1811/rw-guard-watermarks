@@ -1,0 +1,47 @@
+[2026-11-07 15:29:45] ================================================================================
+[2026-11-07 15:29:45] RW-GUARD MASTER DATA-LEAKAGE AUDIT EXECUTION
+[2026-11-07 15:29:45] ================================================================================
+[2026-11-07 15:29:45] 
+[Step 1/8] Discovering and indexing all project source images...
+[2026-11-07 15:29:45]   Found 5000 MS-COCO images in D:/projects/rewm-guard/data/coco
+[2026-11-07 15:29:45]   Found 1600 PACS benchmark images across 4 domains in D:/projects/rewm-guard/data/pacs
+[2026-11-07 15:29:45]   Found 600 TrustMark clean images in D:/projects/rewm-guard/data/trustmark_cache
+[2026-11-07 15:29:45]   Total source inventory: 7200 images indexed across 3 datasets.
+[2026-11-07 15:29:45] 
+[Step 2/8] Computing cryptographic SHA-256 and perceptual pHash/dHash...
+[2026-11-07 15:30:29]   Computed hashes for 7200 images in 43.96s.
+[2026-11-07 15:30:29]   Saved: 01_dataset_inventory.csv (7200 rows)
+[2026-11-07 15:30:29]   Saved: 02_source_hashes.csv (7200 rows)
+[2026-11-07 15:30:29]   Saved: 03_perceptual_hashes.csv (7200 rows)
+[2026-11-07 15:30:29] 
+[Step 3/8] Auditing exact byte-level duplicates (SHA-256 collisions)...
+[2026-11-07 15:30:30]   Exact duplicate pairs detected: 0
+[2026-11-07 15:30:30]   PASS: Zero exact duplicates found across all splits and datasets.
+[2026-11-07 15:30:30] 
+[Step 4/8] Performing exhaustive pairwise cross-split Hamming distance evaluation...
+[2026-11-07 15:30:30]   COCO Splits: Train=3000, Val=500, Test=1500
+[2026-11-07 15:30:30]   Evaluated 6,750,000 cross-split pairs in 0.162s.
+[2026-11-07 15:30:30]   Threshold sensitivity across Hamming thresholds:
+[2026-11-07 15:30:30]     Hamming_dist_le_4: Train-Val=5, Train-Test=2, Val-Test=0 (Total=7)
+[2026-11-07 15:30:30]     Hamming_dist_le_6: Train-Val=20, Train-Test=25, Val-Test=3 (Total=48)
+[2026-11-07 15:30:30]     Hamming_dist_le_8: Train-Val=83, Train-Test=138, Val-Test=26 (Total=247)
+[2026-11-07 15:30:30]     Hamming_dist_le_10: Train-Val=273, Train-Test=503, Val-Test=118 (Total=894)
+[2026-11-07 15:30:30]     Hamming_dist_le_12: Train-Val=853, Train-Test=1720, Val-Test=371 (Total=2944)
+[2026-11-07 15:30:30]     Hamming_dist_le_15: Train-Val=4119, Train-Test=9230, Val-Test=1919 (Total=15268)
+[2026-11-07 15:30:30]   Extracted 894 candidates with Hamming distance <= 10.
+[2026-11-07 15:30:30]   Saved: 05_near_duplicate_candidates.csv (894 candidate pairs)
+[2026-11-07 15:30:30] 
+[Step 5/8] Performing secondary SSIM similarity verification and contact-sheet generation...
+[2026-11-07 15:32:26]   Saved: 06_near_duplicate_review.csv (894 reviewed pairs)
+[2026-11-07 15:32:26]   Review Breakdown: Duplicates=0, Near-Duplicates=21, Related-Distinct=294, False-Positives=579
+[2026-11-07 15:32:26]   Saved: 06_near_duplicate_summary.json
+[2026-11-07 15:32:26] 
+[Step 6/8] Auditing split integrity and reconciling historical split counts...
+[2026-11-07 15:32:26]   Saved: 07_split_integrity_report.json (Zero overlap verified: True)
+[2026-11-07 15:32:26] 
+[Step 7/8] Auditing preprocessing, BatchNorm, model-selection, and checkpoint provenance...
+[2026-11-07 15:32:26]   Saved: 08_preprocessing_provenance.csv (8 pipeline operations audited)
+[2026-11-07 15:32:26]   Saved: 09_model_selection_provenance.json
+[2026-11-07 15:32:26]   Saved: 10_test_access_evidence.md
+[2026-11-07 15:32:26]   Saved: 11_checkpoint_provenance.json
+[2026-11-07 15:32:26]   Saved: 12_data_leakage_audit_report.md

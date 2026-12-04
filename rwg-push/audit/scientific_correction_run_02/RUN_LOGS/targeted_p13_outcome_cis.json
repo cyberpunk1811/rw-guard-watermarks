@@ -1,0 +1,48 @@
+{
+  "n_single_controls": 238,
+  "n_clean_controls": 262,
+  "categories": {
+    "successful_overwrite": {
+      "n_pos": 67,
+      "n_neg_single": 238,
+      "auc_vs_single": 0.6387181738366988,
+      "boot_95_ci": [
+        0.5689828170073999,
+        0.7077072620092814
+      ],
+      "hanley_mcneil_95_ci": [
+        0.5602025410496819,
+        0.7172338066237157
+      ],
+      "hanley_mcneil_se": 0.04005899631990656
+    },
+    "dual_survival": {
+      "n_pos": 425,
+      "n_neg_single": 238,
+      "auc_vs_single": 0.7362036579337617,
+      "boot_95_ci": [
+        0.6955640138408304,
+        0.7749977755808206
+      ],
+      "hanley_mcneil_95_ci": [
+        0.6987683662420787,
+        0.7736389496254448
+      ],
+      "hanley_mcneil_se": 0.019099638618205645
+    },
+    "failed_attacker_embedding": {
+      "n_pos": 8,
+      "n_neg_single": 238,
+      "auc_vs_single": 0.7846638655462185,
+      "boot_95_ci": [
+        0.6391675420168067,
+        0.9044380252100839
+      ],
+      "hanley_mcneil_95_ci": [
+        0.5941705582615032,
+        0.9751571728309337
+      ],
+      "hanley_mcneil_se": 0.09719046290036491
+    }
+  }
+}

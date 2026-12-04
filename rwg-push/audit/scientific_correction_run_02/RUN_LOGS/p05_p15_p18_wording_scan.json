@@ -1,0 +1,106 @@
+{
+  "P05_resolution_overclaims": [
+    {
+      "line": 52,
+      "text": "G3, Resolution invariance: Design the classifier to operate seamlessly across arbitrary input resolutions (evaluating across five resolutions: 128, 256, 384, 512, and 1024 px) via global spatial pooling without requiring"
+    },
+    {
+      "line": 224,
+      "text": "Resolution-agnostic pooling and efficiency: Concatenating Global Average Pooling and Global Max Pooling yields a 512-dimensional vector fed to $\\mathrm{Dropout}(0.2)$ and $\\mathrm{Linear}(512, 1)$, making the network inv"
+    },
+    {
+      "line": 568,
+      "text": "To evaluate whether the three architectural choices motivated in Section~\\ref{detector-architecture} (fixed high-pass front end, residual backbone, and resolution-agnostic pooling) are load-bearing, three alternative arc"
+    }
+  ],
+  "P05_shortcut_overclaims": [
+    {
+      "line": 112,
+      "text": "Watermark-presence shortcuts can arise if negatives omit singly watermarked controls & \\cite{yang2026remtracenet} & Stratified negative controls include clean and singly watermarked images; shortcut hypothesis refuted vi"
+    },
+    {
+      "line": 678,
+      "text": "Attempt 1 (weak train-time attack, \\texttt{runs/adv\\_eps1}): Training used a 2-epoch clean warm-up followed by 3-step PGD perturbations ($\\varepsilon = 1.0/255$) mixed into half of every batch for Epochs 3--15. Although "
+    },
+    {
+      "line": 874,
+      "text": "\\paragraph{CRediT author contributions} \\textbf{Author confirmation required:} Assign approved CRediT roles individually for Advaith Rajesh, Asrar, and Riz Eapen."
+    }
+  ],
+  "P05_repro_overclaims": [
+    {
+      "line": 865,
+      "text": "Sequential image re-watermarking introduces detectable statistical signatures across seven classical embedding families, enabling a compact 2.47M-parameter high-pass CNN (\\texttt{ForensicNet}) to achieve ROC-AUC 0.8543 w"
+    }
+  ],
+  "P16_multi_restart": [
+    {
+      "line": 56,
+      "text": "G5, Adversarial robustness characterization: Quantify the detector\\textquotesingle s vulnerability under adaptive white-box adversaries using multi-restart Projected Gradient Descent (PGD) and evaluate adversarial defens"
+    }
+  ],
+  "P18_project_history": [
+    {
+      "line": 343,
+      "text": "Cross-domain evaluation: the separate PACS benchmark comprises Photo, Art Painting, Cartoon, and Sketch. The archived results include an 800-source subset and a full 1,600-source evaluation; results are not interchangeab"
+    },
+    {
+      "line": 862,
+      "text": "Unlike earlier draft states, the active implementation repository (\\texttt{rwg-push} and companion \\texttt{rewm-guard} runs) provides full source code (\\texttt{rewm/model.py}, \\texttt{rewm/watermarks.py}, \\texttt{rewm/da"
+    },
+    {
+      "line": 876,
+      "text": "\\paragraph{Data and code availability} Source code, frozen checkpoints (\\texttt{rwguard\\_final\\_7scheme.pt}, SHA-256 \\texttt{37680cdd...}), 15-epoch training histories, unit tests (22/22 passing), and verification logs a"
+    },
+    {
+      "line": 880,
+      "text": "\\section{Archived Data-Integrity and Model-Provenance Evidence}"
+    }
+  ],
+  "P15_author_placeholders": [
+    {
+      "line": 15,
+      "text": "\\shortauthors{Rajesh et al.}"
+    },
+    {
+      "line": 17,
+      "text": "\\author[1]{Advaith Rajesh}"
+    },
+    {
+      "line": 18,
+      "text": "\\author[1]{Asrar}"
+    },
+    {
+      "line": 19,
+      "text": "\\author[1]{Riz Eapen}"
+    },
+    {
+      "line": 38,
+      "text": "Digital image watermarking has become a central technology for claiming content provenance, protecting intellectual property, and complying with emerging disclosure regulations for AI-generated media. For example, Califo"
+    },
+    {
+      "line": 871,
+      "text": "\\paragraph{Competing interests} \\textbf{Author confirmation required:} The authors must confirm whether any competing financial or non-financial interests exist before journal submission."
+    },
+    {
+      "line": 872,
+      "text": "\\paragraph{Funding} \\textbf{Author confirmation required:} Provide the funding source and grant number, or confirm that no specific funding was received."
+    },
+    {
+      "line": 873,
+      "text": "\\paragraph{Ethics} The study uses public benchmark photographs (MS-COCO \\texttt{val2017} and PACS) with synthetic watermark operations; authors should confirm institutional exemption or data-use compliance as required by"
+    },
+    {
+      "line": 874,
+      "text": "\\paragraph{CRediT author contributions} \\textbf{Author confirmation required:} Assign approved CRediT roles individually for Advaith Rajesh, Asrar, and Riz Eapen."
+    },
+    {
+      "line": 875,
+      "text": "\\paragraph{Corresponding author} \\textbf{Author confirmation required:} Supply the designated corresponding author\\textquotesingle s institutional email address, postal address, and phone number."
+    },
+    {
+      "line": 877,
+      "text": "\\paragraph{Generative-AI assistance} \\textbf{Author confirmation required:} Disclose any generative-AI assistance used in drafting, coding verification, or language editing in accordance with Elsevier author policy; the "
+    }
+  ]
+}

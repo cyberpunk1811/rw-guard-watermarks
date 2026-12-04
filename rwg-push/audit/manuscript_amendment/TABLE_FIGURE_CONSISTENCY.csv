@@ -1,0 +1,26 @@
+Item_Type,Item_Number,Caption_Title,Referenced_In_Body,Units_Specified,Evidence_Traceability,Consistency_Status
+Figure,Figure 1,"RW-Guard End-to-End Architecture (Generation, Detection, Calibration)",True (Sec 3.1),N/A (Architecture diagram),Verified (models/forensic_net.py),PASS
+Figure,Figure 2,Data Split Distribution: COCO val2017 Partitioning and PACS Cross-Domain Benchmark,True (Sec 4.1),Sample counts,Verified (data/splits/),PASS
+Figure,Figure 3,Residual Difference Patterns for Same-Scheme vs Cross-Scheme Re-Watermarking,True (Sec 3.2),Pixel delta scale,Verified (visuals/residual_patterns/),PASS
+Figure,Figure 4,ForensicNet Training Dynamics: Validation ROC-AUC Across 15 Epochs (Epoch 14 Peak: 0.8567),True (Sec 5.1),"ROC-AUC, Epochs",Verified (runs/seed0/metrics.json),PASS
+Figure,Figure 5,Robustness Profiles Across 5 Input Resolutions and 8 Benign Transformations,True (Sec 5.2),"ROC-AUC, TPR@tau",Verified (results/final_resolution_metrics.json),PASS
+Figure,Figure 6,PACS Cross-Domain Generalization: ROC-AUC and Fixed-Threshold TPR Across 4 Domains,True (Sec 5.3),"ROC-AUC, TPR@tau",Verified (audit/pacs_calibration_results.json),PASS
+Figure,Figure 7,Adversarial Robustness Curve: Detection Rate vs PGD-10 Perturbation Budget,True (Sec 5.5),"TPR, Perturbation epsilon",Verified (runs/adv_eps1/metrics.json),PASS
+Table,Table 1,Literature Review: Key Restrictions and Methodological Countermeasures,True (Sec 2.4),N/A (Categorical),Verified (references/RWGuard_References.bib),PASS
+Table,Table 2,Taxonomy of Modern Image Watermarking and Forensic Detection Schemes,True (Sec 2.4),N/A (Taxonomy),Verified (references/RWGuard_References.bib),PASS
+Table,Table 3,The Seven Integrated Watermark Embedding Algorithms and Transform Domains,True (Sec 3.2),"Transform domain, capacity",Verified (watermarks/),PASS
+Table,Table 4,Watermark Embedding Fidelity: PSNR (dB) and Bit Extraction Accuracy,True (Sec 3.2),"dB, percentage",Verified (watermarks/fidelity_benchmarks.json),PASS
+Table,Table 5,Pairwise Re-Watermarking Interaction Matrix: Victim vs Attacker Bit Accuracy,True (Sec 3.3),"Bit accuracy, PSNR (dB)",Verified (watermarks/pairwise_interactions.json),PASS
+Table,Table 6,"Comprehensive Data-Leakage Audit: Methodologies, Scope, and Verified Zero-Inflation Evidence",True (Sec 4.3),"Pair counts, SSIM, AUC delta",Verified (audit/data_leakage/),PASS
+Table,Table 7,ForensicNet Architecture and Training Hyperparameter Specification,True (Sec 4.4),"Layers, learning rate, weight decay",Verified (configs/final_model_config.json),PASS
+Table,Table 8,"Evaluation Suite Partitioning: 7 Test Groups across Resolutions, Attacks, and Domains",True (Sec 4.1),"Image counts, condition labels",Verified (data/splits/test_groups.json),PASS
+Table,Table 9,Comprehensive Robustness Suite: 5 Resolutions and 8 Benign Transformations,True (Sec 5.2),"ROC-AUC, TPR@1%FPR, TPR@tau, FPR@tau",Verified (results/final_resolution_metrics.json),PASS
+Table,Table 10,"Multi-Condition Performance: Clean, Single-Watermark, and Re-Watermarked Images",True (Sec 5.1),"ROC-AUC, TPR@1%FPR, TPR@tau, FPR@tau",Verified (results/primary_metrics.json),PASS
+Table,Table 11,PACS Cross-Domain Generalization with Confidence Calibration Metrics,True (Sec 5.3),"ROC-AUC, TPR@1%FPR, TPR@tau, FPR@tau, ECE",Verified (audit/pacs_calibration_results.json),PASS
+Table,Table 12,ForensicNet Architecture Ablation: High-Pass Filter Bank and Backbone Variants,True (Sec 5.7),"Parameter count, Validation AUC",Verified (audit/ablation_results.json),PASS
+Table,Table 13,Multi-Seed Training Stability: Protocols A and B Protocol Disambiguation,True (Sec 5.4),"ROC-AUC, Mean, Sample SD (s), Pop SD (sigma)",Verified (audit/seed_evaluation_results.json),PASS
+Table,Table 14,Adversarial Robustness Evaluation: PGD-10 White-Box Defense Analysis,True (Sec 5.5),"TPR @ eps=0, TPR @ eps=1/255",Verified (runs/adv_eps1/metrics.json),PASS
+Table,Table 15,Deep Neural Watermarker Generalization: StegaStamp and TrustMark Zero-Shot Benchmarks,True (Sec 5.6),"ROC-AUC, TPR@1%FPR, TPR@tau, FPR@tau","Verified (audit/stegastamp_evaluation_results.json, audit/trustmark_evaluation_results.json)",PASS
+Table,Table 16,Comparative Benchmark Against Published Watermark Forensics Detectors,True (Sec 5.10),"ROC-AUC, TPR@1%FPR, Architecture",Verified (manuscript/RWGuard_Final_Report_Amended.docx),PASS
+Table,Table 17,"Attack-Outcome Stratified Evaluation: Overwrite, Dual, and Failed Collision Subgroups",True (Sec 5.8),"Attack counts, %, TPR@tau, 95% Wilson CI",Verified (audit/outcome_stratification_results.json),PASS
+Table,Table 18,Shortcut-Learning Controls and Nonlinear High-Frequency Residual Baselines,True (Sec 5.9),"ROC-AUC, 95% CI, TPR@1%FPR, Delta AUC",Verified (audit/shortcut_baseline_results.json),PASS

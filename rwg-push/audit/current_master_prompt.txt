@@ -1,0 +1,840 @@
+<USER_REQUEST>
+# MASTER PROMPT — FINAL RW-GUARD MANUSCRIPT CORRECTION, GITHUB REPOSITORY COMPLETION & FACULTY SUBMISSION
+
+## ROLE
+
+Act as a senior research engineer, scientific manuscript editor, ML reproducibility auditor, Git release manager, and academic submission compliance specialist.
+
+You are working on the existing RW-Guard project. Your task is to complete all remaining manuscript, documentation, repository, and submission-readiness corrections identified by the faculty's original `Final Review.docx`.
+
+This is a controlled finalization task, not a new research or model-development phase.
+
+You must make the changes directly in the existing GitHub repository, commit them, push them to the existing remote repository, and prepare a complete, independently auditable faculty submission.
+
+## 1. AUTHORITATIVE PROJECT LOCATIONS
+
+Active repository:
+
+`D:\projects\rwg-push`
+
+Historical training/data repository:
+
+`D:\projects\rewm-guard`
+
+Legacy watermark implementation repository:
+
+`D:\projects\rw-guard-watermarks`
+
+The active repository is the only repository to receive the final manuscript, documentation, evidence index, submission scripts, and release package.
+
+Treat the historical repositories as read-only.
+
+The existing Git branch is `main`. Inspect the current branch, remote, working-tree status, latest commit, and existing project structure before making changes.
+
+Do not overwrite unrelated work or discard uncommitted changes.
+
+## 2. NON-NEGOTIABLE SCIENTIFIC PRESERVATION RULES
+
+The following artifacts and scientific results are frozen.
+
+Primary checkpoint:
+
+`checkpoints/final/rwguard_final_7scheme.pt`
+
+Primary checkpoint SHA-256:
+
+`37680cdd2d4e5100cbb8aa1642e78b9bb3df373e79efd9f8512f89e15d0c0573`
+
+Frozen validation threshold:
+
+`tau = 1.3394016`
+
+Primary model:
+
+Seven-scheme ForensicNet.
+
+Seven watermarking schemes:
+
+- dct_qim
+- dwt_qim
+- ss_spatial
+- fft_ring
+- nmp_freq
+- svd_qim
+- dct_svd
+
+Do not retrain or replace this checkpoint.
+
+Do not alter the frozen threshold.
+
+Do not overwrite raw prediction files, source-image manifests, bootstrap distributions, attack recovery logs, or validated experiment outputs.
+
+Do not silently change any numerical result to make manuscript tables agree.
+
+When a discrepancy exists, inspect the raw evidence and authoritative result files, determine which value is supported, document the decision, and update the manuscript accordingly.
+
+The four-scheme model must remain historical or ablation-only.
+
+The adversarially trained checkpoint must remain separate from the primary checkpoint.
+
+No new experimental claims may be introduced without supporting raw evidence.
+
+## 3. FIRST TASK — RE-READ THE FACULTY REVIEW
+
+Locate and read the complete original:
+
+`Final Review.docx`
+
+Do not rely solely on previous summaries, acceptance matrices, or Antigravity reports.
+
+Extract every actionable requirement, including:
+
+- Sections A–E.
+- All 11 final submission checklist items.
+- Detailed paragraph-level correction register.
+- Abstract and introduction instructions.
+- Literature review and reference requirements.
+- System overview and algorithm requirements.
+- Dataset and validation reporting.
+- Experimental setup and results.
+- Discussion and conclusion.
+- Figures, tables, captions, equations.
+- Declarations and data availability.
+
+Build a complete requirement register with unique IDs.
+
+Preserve the original faculty wording in a separate column.
+
+Every requirement must map to:
+1. The affected manuscript section or repository artifact.
+2. The correction required.
+3. The supporting evidence file.
+4. The validation procedure.
+5. The final status.
+6. A specific file path or manuscript location.
+
+Do not declare PASS based solely on a previous report.
+
+## 4. SCIENTIFIC CORRECTIONS REQUIRED IN THE MANUSCRIPT
+
+### A. Resolution results — Table 7
+
+Inspect:
+
+`results/final_primary/FINAL_RESOLUTION_METRICS_VERIFIED.csv`
+
+and its corresponding authoritative JSON and raw prediction evidence.
+
+The previously audited values were:
+
+| Resolution | Correct ROC-derived TPR@1% FPR |
+|---|---:|
+| 128px | 6.93% |
+| 256px | 7.87% |
+| 384px | 8.33% |
+| 512px | 9.27% |
+| 1024px | 16.50% |
+
+The manuscript previously contained incorrect 128px and 384px values.
+
+Correct Table 7 using the authoritative raw evidence.
+
+Do not confuse:
+- ROC-derived TPR at 1% FPR.
+- Fixed validation-threshold TPR.
+- Fixed validation-threshold FPR.
+
+Include the appropriate 95% confidence intervals and clearly identify the source-image denominator.
+
+### B. Multi-seed results — Table 11
+
+Inspect:
+
+`results/final_primary/multi_seed_results.json`
+
+and:
+
+`FINAL_ACCEPTANCE_GATE_REPORT.md`
+
+A previously identified discrepancy exists:
+
+- One multi-seed artifact reports 500 sources / 1,000 samples.
+- Other reports claim 1,500 sources / 3,000 samples.
+
+Inspect actual per-seed predictions and source identifiers.
+
+Determine whether the three seeds were evaluated on:
+- The same 500-source subset, or
+- The full 1,500-source held-out test set.
+
+Do not mix these protocols.
+
+If full-test per-seed evidence exists, cite the exact files and update the manuscript.
+
+If it does not exist, accurately report the 500-source protocol and remove unsupported full-test claims.
+
+The table must state:
+- Individual seed AUC.
+- Individual confidence intervals where available.
+- Number of independent source images.
+- Mean and standard deviation.
+- Whether the reported standard deviation is sample or population SD.
+
+Do not manufacture missing prediction files.
+
+### C. PACS results — Table 9
+
+Inspect the authoritative PACS JSON, CSV, source manifest, and prediction arrays.
+
+Resolve the source-image versus derived-sample count.
+
+The previously identified primary PACS protocol reports:
+- 200 sources per domain.
+- 400 derived samples per domain.
+- 800 sources / 1,600 derived samples overall.
+
+Check the actual evidence before using these figures.
+
+Reconcile the manuscript confidence intervals with the authoritative result file.
+
+If two different bootstrap methods produced different intervals, explain the methods and designate one as primary.
+
+Do not conflate ResNet-18 ablation results with primary ForensicNet results.
+
+Clarify domain-specific denominators and frozen-threshold semantics.
+
+### D. TrustMark and StegaStamp
+
+Correct the obsolete TrustMark claims in the manuscript, particularly the Contributions section.
+
+The current protocol-specific results previously identified are:
+
+- TrustMark stratified zero-shot: AUC 0.6562.
+- TrustMark supervised adaptation: AUC 0.8505.
+- Historical four-scheme zero-shot result: AUC 0.534.
+- StegaStamp zero-shot single-versus-double detection: AUC 0.9293.
+
+Verify each number against the actual result files before editing.
+
+Clearly distinguish:
+1. Final seven-scheme TrustMark zero-shot evaluation.
+2. Historical four-scheme TrustMark protocol.
+3. Supervised TrustMark adaptation.
+4. StegaStamp zero-shot detection.
+
+Do not call StegaStamp's AUC a TrustMark result.
+
+Do not imply universal neural-watermarker generalization.
+
+State training exposure, checkpoint, negative-control composition, test dataset, and adaptation status.
+
+### E. Ownership outcomes — Table 15
+
+Verify the four mutually exclusive attack categories against raw attack recovery logs:
+
+1. Successful overwrite.
+2. Dual survival.
+3. Failed attacker embedding.
+4. Both watermarks unrecoverable.
+
+Previously reported final counts:
+
+- Successful overwrite: 67/500.
+- Dual survival: 425/500.
+- Failed attacker embedding: 8/500.
+- Both unrecoverable: 0/500.
+
+Verify these counts from the actual per-attack file.
+
+Ensure the four categories sum to the full attack population.
+
+Add category-specific:
+- Sample count.
+- Percentage.
+- Fixed-threshold detection rate.
+- 95% confidence interval.
+- ROC-AUC and 95% CI where estimable.
+- TPR@1% FPR where sample sizes permit.
+
+Use common single-watermark controls as specified by the faculty.
+
+Do not claim that detecting sequential embedding proves successful ownership forgery.
+
+Replace wording such as "reliably flags" where it is inconsistent with measured detection rates.
+
+### F. Shortcut-learning claims
+
+Inspect the distortion-matched, nonlinear baseline, and matched-noise evidence.
+
+Preserve the qualified interpretation:
+
+"The distortion-matched single-watermark control provides evidence against reliance on total distortion magnitude alone. The matched-noise result indicates residual sensitivity to high-frequency perturbations. These controls do not exclude every possible shortcut or learned nuisance feature."
+
+Do not claim shortcut learning has been disproved.
+
+Report the appropriate complete metrics and confidence intervals.
+
+### G. Adversarial evaluation
+
+Verify the PGD-10 protocol, checkpoint identity, perturbation budgets, sample counts, and result files.
+
+Clearly distinguish the primary undefended checkpoint from the adversarially trained checkpoint.
+
+Do not imply that adversarial robustness has been established.
+
+If the evaluation is based on a limited positive subset, state the exact denominator and limitation.
+
+Do not add ROC-AUC, FPR, or confidence intervals that cannot be supported by the prediction data.
+
+### H. Main operating-point statistics
+
+Preserve the distinction between:
+- Validation-calibrated threshold.
+- Test fixed-threshold TPR/FPR.
+- Test ROC-derived TPR@1% FPR.
+
+The main test protocol previously reported:
+- 1,500 independent source images.
+- 3,000 derived evaluation samples.
+- Validation FPR: 3/300 = 1.00%.
+- Test fixed-threshold FPR: 50/1,500 = 3.33%.
+- Test fixed-threshold TPR: 280/1,500 = 18.67%.
+- ROC-derived test TPR@1% FPR: 7.87%.
+
+Verify these against the frozen prediction data.
+
+Retain the qualified KS-test statement:
+
+"The frozen validation threshold yielded an empirical validation FPR of 1.00% and a held-out test FPR of 3.33%. The two-sample KS test did not detect a statistically significant difference between the negative-score distributions (D = 0.0500, p = 0.5485). However, this does not establish distributional equivalence or identify the cause of the observed operating-point difference."
+
+Do not imply deployment readiness.
+
+## 5. ALGORITHM AND METHODOLOGY REPAIR
+
+Inspect Algorithm 1 and Algorithm 2.
+
+Replace malformed or incomplete algorithm content with actual numbered pseudocode.
+
+Algorithm 1 must explain the experimental pipeline:
+- Source-image acquisition.
+- Source-image split.
+- Watermark scheme selection.
+- Embedding-strength sampling.
+- Single and sequential embedding.
+- Recovery/verification.
+- Label assignment.
+- Source-level independence.
+- Dataset generation.
+
+Algorithm 2 must explain the ForensicNet forward pass:
+- Input normalization.
+- Fixed SRM/high-pass residual filtering.
+- Convolutional layers.
+- Residual stages.
+- Pooling.
+- Binary classification score.
+- Threshold-based decision.
+
+Use the actual implementation as the authority.
+
+Do not invent functions, tensor dimensions, equations, or architecture operations.
+
+Include reproducible pseudocode with inputs, outputs, and clear steps.
+
+Check all equations, symbols, acronyms, parameter definitions, and threshold notation.
+
+## 6. COMPLETE MANUSCRIPT EDITING
+
+Edit the existing final manuscript in place.
+
+Do not create a second competing manuscript unless the existing document must be preserved as a prior version.
+
+Correct every actionable item in the faculty paragraph-level correction register.
+
+At minimum, address:
+
+- Broken grammar.
+- Incomplete sentences.
+- Incorrect punctuation.
+- Duplicated punctuation.
+- Misused connectors.
+- Unnecessary filler phrases.
+- Incorrect capitalization.
+- Inconsistent RW-Guard and ForensicNet naming.
+- Inconsistent technical terminology.
+- Overloaded paragraphs.
+- Inaccurate causal statements.
+- Overstated novelty.
+- Unsupported deployment claims.
+- Legal overstatements.
+- Incorrect watermark terminology.
+- Incorrect source/sample denominators.
+- Malformed captions.
+- Broken algorithm descriptions.
+- Incorrect table references.
+
+Preserve the authors' scientific meaning.
+
+Do not rewrite the manuscript so aggressively that its original research contribution is changed.
+
+### Abstract
+
+- Maximum 250 words.
+- Use final seven-scheme results.
+- Correctly distinguish 1,500 source images from 3,000 derived samples.
+- State limitations.
+- Do not claim successful ownership forgery detection when the evidence establishes sequential-embedding detection.
+
+### Introduction
+
+- Retain the corrected opening.
+- Distinguish watermark presence, provenance, copyright ownership, and recoverability.
+- Avoid legal claims that exceed the cited laws.
+- Establish a precise research gap.
+
+### Literature review
+
+- Remove filler language.
+- Ensure the claimed research gap is supported.
+- Verify all citations.
+- Avoid claiming novelty merely because no identical paper exists.
+
+### Discussion
+
+Explicitly discuss:
+- Low-FPR limitations.
+- Fixed-threshold sensitivity.
+- TrustMark zero-shot limitations.
+- Supervised adaptation.
+- StegaStamp results.
+- Dual watermark survival.
+- Successful overwrite.
+- Shortcut-learning limitations.
+- Domain shift.
+- Resolution sensitivity.
+- Adversarial vulnerability.
+- Limitations of the present evaluation.
+
+### Conclusion
+
+State only what the final verified results support.
+
+Do not use:
+- "Disproves shortcut learning."
+- "Confirms complete signal overwrite."
+- "Proves ownership forgery."
+- "Deployment-ready."
+- Universal generalization claims.
+
+## 7. REFERENCES AND CITATION RECONSTRUCTION
+
+Inspect all references and in-text citations.
+
+For every reference:
+- Verify author names.
+- Verify publication year.
+- Verify exact original article title.
+- Verify venue or journal.
+- Verify volume, issue, pages or article number where applicable.
+- Verify DOI, arXiv identifier or other permanent identifier.
+- Verify the in-text citation maps to the correct reference.
+
+Use original bibliographic records or authoritative publisher/conference records.
+
+Never invent missing bibliographic metadata.
+
+Do not paraphrase article titles.
+
+Add a proper References heading.
+
+Remove stray "99" and malformed punctuation.
+
+Inspect the literature-review tables and populate missing citation fields.
+
+Produce:
+`docs/reference_verification_report.md`
+
+This report must list:
+- Every reference.
+- Verification source.
+- Verified fields.
+- Missing or unresolved fields.
+- Final in-text citation mapping.
+
+## 8. FIGURES, TABLES, CAPTIONS AND LAYOUT
+
+Review every table and figure.
+
+Ensure:
+- Consistent "Fig. 1" and "Table 1" referencing.
+- Captions define acronyms.
+- Captions state source-image or sample denominators.
+- Captions identify model/checkpoint where relevant.
+- Captions explain confidence intervals and threshold semantics.
+- All values agree with authoritative result files.
+- Table headings use consistent units.
+- No text overflows cells.
+- No broken equations or page layouts.
+- No unreadable figure labels.
+
+Render the corrected DOCX to PDF.
+
+Inspect every rendered page, including:
+- Tables.
+- Figures.
+- Equations.
+- Captions.
+- References.
+- Page breaks.
+- Headers and footers.
+
+Correct all visible layout defects.
+
+Keep both final DOCX and final PDF in the repository.
+
+## 9. GITHUB REPOSITORY COMPLETION
+
+The repository must be understandable and reproducible by a faculty reviewer who has never seen the project before.
+
+Inspect the existing repository and reorganize only where necessary.
+
+Create or update the following documentation.
+
+### Root README.md
+
+Write a complete professional README containing:
+
+1. Project title.
+2. Research problem.
+3. Research contribution.
+4. What RW-Guard detects and does not establish.
+5. Model architecture overview.
+6. Seven watermark schemes.
+7. Dataset provenance.
+8. Source-image and derived-sample counts.
+9. Train/validation/test split policy.
+10. Frozen checkpoint identity and SHA-256.
+11. Frozen threshold.
+12. Main performance summary.
+13. Resolution evaluation.
+14. PACS evaluation.
+15. Shortcut-learning controls.
+16. TrustMark and StegaStamp results.
+17. Ownership attack categories.
+18. Adversarial evaluation.
+19. Statistical methodology.
+20. Limitations.
+21. Repository structure.
+22. Installation instructions.
+23. Environment requirements.
+24. Reproduction commands.
+25. Verification commands.
+26. Expected outputs.
+27. Data download instructions.
+28. Checkpoint usage.
+29. Citation instructions.
+30. License and data redistribution notices.
+31. Contact/contributor information only if already available.
+
+The README must distinguish:
+- Source images versus derived samples.
+- Fixed-threshold metrics versus ROC-derived metrics.
+- Zero-shot evaluation versus supervised adaptation.
+- Sequential embedding detection versus successful ownership forgery.
+
+Do not make unsupported claims.
+
+### Required additional documents
+
+Create or update:
+
+`docs/PROJECT_OVERVIEW.md`
+- Research problem, system scope, contributions and limitations.
+
+`docs/ARCHITECTURE.md`
+- ForensicNet architecture, fixed SRM filters, data flow and model interface.
+
+`docs/DATASET_AND_SPLITS.md`
+- Dataset provenance, COCO/PACS, source-image counts, split identifiers, source independence, labels, preprocessing and derived-sample accounting.
+
+`docs/EXPERIMENT_PROTOCOLS.md`
+- Main test, benign transformations, resolutions, PACS, shortcut controls, neural watermarkers, ownership attacks, hold-one-out and adversarial tests.
+
+`docs/STATISTICAL_METHODS.md`
+- Bootstrap method, source grouping, 2,000 replicates, CIs, threshold semantics, paired tests, ROC-derived metrics and limitations.
+
+`docs/RESULTS_REFERENCE.md`
+- Authoritative result files for every manuscript table and figure.
+- Exact mapping from manuscript table to CSV/JSON/prediction evidence.
+
+`docs/REPRODUCIBILITY.md`
+- Environment, dependencies, installation, data setup, commands, checkpoints, expected outputs and troubleshooting.
+
+`docs/RELEASE_NOTES.md`
+- Final version, commit hash, checkpoint hash, manuscript version, date and changes.
+
+`docs/REFERENCE_VERIFICATION_REPORT.md`
+- Complete reference audit.
+
+`docs/FACULTY_REQUIREMENT_TRACEABILITY.md`
+- Every faculty requirement mapped to evidence and final repository path.
+
+`docs/SUBMISSION_CONTENTS.md`
+- Complete inventory of the faculty submission package.
+
+`docs/LIMITATIONS_AND_THREAT_MODEL.md`
+- Explicit scope, limitations, assumptions and claims that must not be made.
+
+### Reproducibility configuration
+
+Include where appropriate:
+
+- `requirements.txt` or `environment.yml`.
+- Exact Python and PyTorch version.
+- CUDA requirements.
+- Dependency versions.
+- Configuration files.
+- Checkpoint SHA-256 manifest.
+- Dataset manifest schema.
+- Commands to run verification.
+- Expected test outputs.
+
+Do not list dependencies that are not actually used.
+
+Do not claim full reproducibility if original datasets are not included.
+
+State which data must be obtained externally and why.
+
+## 10. FACULTY REQUIREMENT TRACEABILITY MATRIX
+
+Create a fully populated CSV and JSON matrix.
+
+Suggested paths:
+
+`docs/faculty_requirement_matrix.csv`
+
+`docs/faculty_requirement_matrix.json`
+
+Each row must contain:
+
+- Requirement_ID.
+- Faculty_Section.
+- Original_Faculty_Requirement.
+- Requirement_Type.
+- Required_Action.
+- Manuscript_Location.
+- Evidence_File.
+- Evidence_Description.
+- Verification_Method.
+- Verification_Result.
+- Final_Status.
+- Remaining_Limitation.
+
+Use only:
+- PASS.
+- PARTIAL.
+- FAIL.
+- NOT_VERIFIED.
+- NOT_APPLICABLE.
+
+Do not mark PASS merely because a file exists.
+
+A requirement is PASS only if:
+1. The manuscript is correct.
+2. The supporting evidence exists.
+3. The relevant values agree.
+4. The procedure is reproducible or sufficiently documented.
+5. The result is traceable to an exact repository path.
+
+The matrix must account for every actionable instruction in the original 31-page faculty review.
+
+Include both:
+- The granular requirements.
+- The 11-item final submission checklist.
+
+## 11. GIT REPOSITORY HYGIENE
+
+Inspect `.gitignore`, tracked files and repository structure.
+
+Ensure the repository does not accidentally contain:
+- Virtual environments.
+- Temporary files.
+- Cache directories.
+- IDE-specific clutter.
+- Unnecessary raw datasets.
+- Duplicate large checkpoint files.
+- Unrelated experiment logs.
+- Personal machine paths.
+- Credentials or secrets.
+
+Keep necessary checkpoint and evidence files according to existing project policy.
+
+Never delete raw evidence needed for reproducibility.
+
+Use relative repository paths in all documentation.
+
+Remove machine-specific paths such as `D:\projects\...` from public documentation.
+
+Ensure all links in README and docs are relative and valid.
+
+Create a clear directory structure without unnecessarily moving existing evidence.
+
+## 12. FINAL FACULTY SUBMISSION DIRECTORY
+
+Prepare a self-contained submission directory:
+
+`submission/faculty_final/`
+
+It should include:
+
+- Final corrected manuscript DOCX.
+- Final manuscript PDF.
+- Frozen primary checkpoint or a clearly documented release location.
+- Model configuration.
+- Checkpoint SHA-256 manifest.
+- Main test metrics.
+- Resolution results.
+- PACS results.
+- Shortcut-control results.
+- Neural-watermarker results.
+- Ownership outcome results.
+- Adversarial results.
+- Statistical results.
+- Source-image split manifests or documented release locations.
+- Reproduction commands.
+- Verification script.
+- Faculty requirement traceability matrix.
+- Evidence manifest.
+- Submission contents inventory.
+- Limitations statement.
+
+Do not include the original COCO or PACS images if redistribution is not permitted.
+
+Do not include duplicate copies of large evidence files when a relative reference or manifest is sufficient.
+
+The submission must remain understandable after extraction to a clean machine.
+
+## 13. AUTOMATED VERIFICATION
+
+Run all existing tests.
+
+Do not change tests simply to make them pass.
+
+Add checks for:
+
+- Checkpoint SHA-256.
+- Model configuration consistency.
+- Required seven watermark schemes.
+- Table-to-result numerical consistency.
+- Source-image denominator consistency.
+- Manuscript abstract word count.
+- Required manuscript sections.
+- Presence of both algorithm descriptions.
+- Citation and reference mapping.
+- Required documentation files.
+- Relative link validity.
+- Requirement matrix completeness.
+- Submission file inventory.
+- ZIP archive integrity.
+- No untracked temporary files.
+
+Create a single final verification command, preferably:
+
+`python scripts/verify_faculty_submission.py`
+
+or extend the existing authoritative verification entry point.
+
+The script must produce machine-readable results and a human-readable report.
+
+A successful run must not depend on the user's historical D: drive paths.
+
+Where external datasets are unavailable, distinguish:
+- Package-integrity verification.
+- Checkpoint verification.
+- Manuscript verification.
+- Evidence consistency verification.
+- Full experiment rerun, which may require external datasets.
+
+Do not claim full experimental reproduction if it was not executed.
+
+## 14. FINAL RELEASE AND GITHUB PUSH
+
+Before committing:
+
+1. Run all tests.
+2. Run final verification.
+3. Verify the primary checkpoint hash.
+4. Verify all manuscript tables against authoritative evidence.
+5. Verify no raw evidence was modified.
+6. Verify all required docs exist.
+7. Verify the final DOCX and PDF.
+8. Verify the faculty matrix.
+9. Verify submission ZIP contents and checksum.
+10. Review `git diff` and `git status`.
+
+Then:
+
+- Commit the completed changes on the existing `main` branch.
+- Use a meaningful commit message, such as:
+
+`Finalize faculty-reviewed manuscript, reproducibility documentation, and submission package`
+
+- Push to the existing configured GitHub remote.
+- Do not force push.
+- Do not rewrite history.
+- Do not create a new repository unless the existing remote is genuinely unavailable.
+- Do not claim a successful push unless Git confirms it.
+
+If authentication or remote access prevents the push, preserve all changes locally and provide the exact command and error preventing the push.
+
+## 15. FINAL REPORT
+
+After completing the work, produce:
+
+`FINAL_FACULTY_SUBMISSION_COMPLETION_REPORT.md`
+
+It must state:
+
+1. GitHub repository URL.
+2. Branch.
+3. Commit hash.
+4. Push status.
+5. Final manuscript DOCX path.
+6. Final manuscript PDF path.
+7. Final submission ZIP path.
+8. ZIP SHA-256.
+9. Primary checkpoint SHA-256.
+10. Test results.
+11. Requirement matrix counts by status.
+12. Any remaining PARTIAL, FAIL or NOT_VERIFIED items.
+13. Any remaining author-confirmation requirements.
+14. Exact reproduction and verification commands.
+15. Final limitations.
+
+Do not label the submission "fully compliant" if any mandatory requirement remains PARTIAL, FAIL or NOT_VERIFIED.
+
+Do not conceal unresolved discrepancies.
+
+## 16. FINAL ACCEPTANCE CONDITION
+
+The project is complete only when:
+
+- The original faculty review has been fully mapped.
+- The manuscript is scientifically consistent with the raw evidence.
+- The editorial correction register has been addressed.
+- Algorithms are reproducible.
+- Tables, figures and references are correct.
+- README and supporting documentation are complete.
+- Evidence is traceable.
+- The submission package is self-contained within the stated external-data limitations.
+- Automated verification passes.
+- Git changes are committed and pushed.
+- The final report accurately states any remaining limitations.
+
+Work systematically. Do not stop after writing a report. Make the actual changes in the repository and push them.
+
+Do not retrain the primary model or alter validated scientific evidence as part of this task.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-07T14:29:53+05:30.
+</ADDITIONAL_METADATA>

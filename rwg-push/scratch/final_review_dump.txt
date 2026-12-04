@@ -1,0 +1,380 @@
+Total paragraphs: 130
+Total tables: 2
+
+P[0]: High-priority scientific and reporting corrections
+P[1]: Review
+P[2]: A. The main model is still not trained on all seven schemes
+P[3]: The revised manuscript explicitly acknowledges that its primary checkpoint was trained on four schemes, with three more added later. The seven-scheme runs produce separate validation AUCs of approximately 0.845–0.848.
+P[4]: This is more transparent than the previous version, but it does not satisfy the recommendation to use one finalized seven-scheme primary model for the principal evaluation.
+P[5]: You should train and freeze a seven-scheme model, then report its test performance, robustness, and generalization consistently. The original four-scheme result can remain as a historical or ablation comparison.
+P[6]: What needed to be done?
+P[7]: Please consolidate the experiments using one finalized RW-Guard model trained on all seven watermarking schemes.
+P[8]: Your revised manuscript still uses the earlier four-scheme checkpoint for the main results, although you have already reported three seven-scheme training runs. First, verify whether the checkpoints from those runs are available. Select the final checkpoint using validation performance only.
+P[9]: Using this frozen model, repeat the main test evaluation, benign transformation tests, resolution tests, PACS cross-domain experiments, and adversarial evaluation. Report ROC-AUC, TPR@1%FPR, fixed-threshold TPR/FPR, and appropriate confidence intervals.
+P[10]: Keep the hold-one-scheme-out experiments separate, since they require models trained without the withheld scheme. Similarly, distinguish zero-shot neural-watermarker evaluation from supervised adaptation.
+P[11]: Replace the main results in the abstract, tables, discussion and conclusion with results from the finalized seven-scheme model. The earlier four-scheme results may be retained for comparison, but they should not be presented as the performance of the final model.
+P[12]: Submit the final checkpoint, configuration, execution commands, result files, and updated manuscript so that the reported results can be verified in a git repo.
+P[13]: B. Shortcut learning is investigated, but not conclusively ruled out
+P[14]: The new logistic regression baseline achieves AUC 0.571, compared with RW-Guard's reported 0.877 on stratified samples. This is useful evidence that simple residual-energy and spectral statistics do not explain all of the detector's discrimination.
+P[15]: However, the conclusion that shortcut learning has been disproved is too strong. A nonlinear CNN may exploit spatially structured perturbation energy that a ten-feature logistic regression cannot capture.
+P[16]: The next essential control is single watermarking with strength adjusted to match the distortion of double watermarking, followed by evaluation under the same split and threshold. A nonlinear residual-based baseline would also strengthen the claim.
+P[17]: What needed to be done?
+P[18]: The shortcut-learning analysis in your revised manuscript is a useful improvement, but the existing logistic regression experiment is not sufficient to establish that RW-Guard learns a distinctive signature of sequential watermark embedding.
+P[19]: Please conduct the following additional experiments.
+P[20]: Distortion-matched control: Generate single-watermarked images with embedding strength adjusted to match the PSNR/MSE of the corresponding double-watermarked images. Use the same held-out source images and compare single versus double watermarking using the frozen final seven-scheme model.
+P[21]: Nonlinear baseline: Train a Random Forest or XGBoost classifier using the existing residual-energy and spectral features. Compare it with logistic regression and RW-Guard under the same evaluation protocol.
+P[22]: Matched-noise control: Evaluate single-watermarked images with additional noise matched to the distortion of double-watermarked images. Report the complete detection metrics, not only the average model score.
+P[23]: For each experiment, report ROC-AUC, TPR@1%FPR, fixed-threshold TPR/FPR and 95% confidence intervals. Verify that the distortion distributions are actually matched.
+P[24]: Revise the manuscript's claim that shortcut learning has been disproved. The conclusion must reflect what the additional controls demonstrate.
+P[25]: Submit the experimental configuration, result tables, code and updated manuscript in git repo.
+P[26]: C. Neural-watermarker generalization is weaker than the headline suggests
+P[27]: The revised manuscript reports the following TrustMark results:
+P[28]: The stratified result is the more informative zero-shot evaluation. At AUC 0.534, the model is barely better than random ranking on that setting.
+P[29]: The adapted result is encouraging, but it demonstrates supervised transfer, not universal cross-family generalization. The StegaStamp result establishes watermark overwrite behavior, but the presented table does not establish a comparable full RW-Guard detection benchmark on StegaStamp.
+P[30]: There is also a reporting inconsistency: the revised conclusion still repeats the older 0.696 and 0.925 TrustMark figures as favorable findings, while the new abstract uses 0.534 and 0.851. The authors need to reconcile these experimental protocols and identify one primary result.
+P[31]: What needed to be done?
+P[32]: The revised manuscript has improved the evaluation of neural watermarking systems, but the evidence for cross-family generalization is still insufficient.
+P[33]: Please address the following points:
+P[34]: Using the finalized seven-scheme RW-Guard checkpoint, repeat the zero-shot TrustMark evaluation with stratified negative controls. Report ROC-AUC, TPR@1%FPR, fixed-threshold TPR/FPR and 95% confidence intervals.
+P[35]: Extend the StegaStamp experiment beyond watermark extraction accuracy. Evaluate whether RW-Guard can distinguish singly-watermarked from doubly-watermarked StegaStamp images without prior StegaStamp training exposure.
+P[36]: Clearly separate zero-shot experiments from supervised adaptation experiments. State the training data, neural-watermarker exposure, checkpoint and test dataset for each condition.
+P[37]: Reconcile the conflicting TrustMark results. The abstract and updated Results section report 0.534 and 0.851, while the Discussion and Contributions sections still report 0.696 and 0.925. These results must be presented under their correct experimental protocols.
+P[38]: Avoid claiming universal or scheme-agnostic generalization unless the results demonstrate reliable detection on unseen watermarking families. If zero-shot performance remains near chance, report this limitation clearly.
+P[39]: Submit the updated result tables, experiment configurations, checkpoints and revised manuscript.
+P[40]: D. Ownership forgery is still not fully established
+P[41]: The manuscript now acknowledges that many combinations preserve both watermark messages. It reports that approximately 88.7% of collisions result in dual survival.
+P[42]: That is a valuable finding, but it changes the interpretation of the problem. The detector is primarily identifying sequential watermark embedding, not necessarily successful suppression of the original owner's watermark.
+P[43]: The students should report detection separately for successful overwrite, dual survival, and failed embedding cases, with explicit success criteria. Without this, the paper should avoid treating all positive samples as successful ownership forgery.
+P[44]: What needed to be done?
+P[45]: The revised manuscript reports that approximately 88.7% of re-watermarking cases result in dual watermark survival. This raises an important question about the actual task performed by RW-Guard.
+P[46]: Your current positive class includes all images that undergo two watermark embedding operations, regardless of whether the second watermark successfully suppresses the original watermark.
+P[47]: Please perform an attack-outcome-stratified evaluation.
+P[48]: First, define clear recovery or verification criteria for the victim and attacker watermarks. Use these criteria to classify the re-watermarked test images into four categories: successful overwrite, dual survival, failed attacker embedding, and both watermarks unrecoverable.
+P[49]: Report the number and percentage of samples in each category. Verify the reported 88.7% dual-survival result and clearly state how it was calculated.
+P[50]: Next, evaluate the frozen final seven-scheme RW-Guard model separately on each category. Report the detection rate at the fixed validation-calibrated threshold, along with sample counts and confidence intervals. Also report category-specific ROC-AUC and TPR@1%FPR against common singly-watermarked controls where sample sizes permit.
+P[51]: Discuss whether the detector performs differently for successful overwriting and dual watermark survival.
+P[52]: Finally, revise the Discussion and Conclusion to distinguish detection of sequential watermark embedding from successful watermark suppression and ownership forgery. Avoid claiming that RW-Guard proves ownership forgery unless the experiments directly support that conclusion.
+P[53]: Please submit the outcome-classification criteria, results tables, evaluation scripts and revised manuscript.
+P[54]: E. Statistical analysis remains incomplete
+P[55]: You have added confidence intervals for selected AUC values. However, the earlier review requested uncertainty estimates for low-FPR detection, fixed-threshold TPR/FPR, seed-to-seed test results, and model comparisons.
+P[56]: Those are particularly important because the reported main model achieves only 16.5% TPR at 1% FPR, while its validation-calibrated threshold produces 3.5% FPR on the test set.
+P[57]: The revised manuscript does not yet establish reliable low-false-positive-rate performance for practical forensic deployment.
+P[58]: How to conduct statistical evaluation?
+P[59]: The revised manuscript includes confidence intervals for selected ROC-AUC results, but the statistical evaluation is still incomplete.
+P[60]: Please complete the following analyses using the finalized seven-scheme RW-Guard model.
+P[61]: Report 95% confidence intervals for ROC-AUC, TPR@1%FPR, fixed-threshold TPR and fixed-threshold FPR.
+P[62]: Perform a source-image-level bootstrap analysis using at least 2,000 replicates. Keep the validation-calibrated threshold fixed when evaluating test performance. Clearly distinguish TPR@1%FPR calculated using the test ROC from performance at the validation-selected threshold.
+P[63]: Evaluate the existing three independently seeded seven-scheme checkpoints on the same held-out test set. Report individual test results, mean and standard deviation. If feasible, extend the experiment to five seeds.
+P[64]: Compare RW-Guard with the baseline classifiers using paired statistical analysis. Report confidence intervals for differences in ROC-AUC and low-FPR detection performance.
+P[65]: Investigate why the threshold calibrated for 1% FPR on validation produces 3.5% FPR on the test set. Report the number of independent negative samples, validation and test score distributions, threshold-selection procedure, and uncertainty around both FPR estimates.
+P[66]: Provide one consolidated statistical results table covering the final model, baseline comparisons and independent training runs.
+P[67]: Revise the Discussion and Conclusion to acknowledge the limited detection sensitivity at strict false-positive-rate operating points. Avoid claiming deployment readiness unless supported by the results.
+P[68]: Please submit the prediction scores, source-image identifiers, statistical analysis scripts, confidence interval calculations and revised manuscript.
+P[70]: Recommended order
+P[71]: Complete A first. Verify the existing seven-scheme checkpoints, select the final model using validation data, freeze its threshold and produce the main test results.
+P[72]: Complete D and B next. These experiments establish what the detector actually detects and whether it relies on shortcuts.
+P[73]: Complete C. Test zero-shot generalization using the frozen model. Keep supervised adaptation experiments separate.
+P[74]: Complete E last. Calculate the final statistical results after all experiments have produced their prediction scores. The statistical methods and data collection requirements should nevertheless be specified before testing.
+P[75]: Unsupported conclusions: Replace “disprove” and “confirms complete signal overwrite” with narrower claims justified by controls and measured extraction outcomes.
+P[76]: References: Reconstruct references from original bibliographic records. Multiple titles contain intrusive filler words; verify author names, dates, venues, identifiers and in-text citation matching.
+P[77]: Detailed paragraph-level correction register
+P[78]: The following register enumerates detected textual defects across the manuscript. Proposed edits are local corrections, not substitutes for scientific verification. A row can contain several instances of the same defect.
+P[79]: Section-by-section editorial summary
+P[80]: Title / Authors
+P[81]: Title is serviceable; ensure key-free claims match the threat model. Normalize affiliation superscripts and corresponding-author details.
+P[82]: Abstract / Keywords
+P[83]: Fix it within 250 words max.
+P[84]: Remove overclaims (“demonstrating”, “complete signal overwrite”); identify actual four-scheme checkpoint versus seven-scheme testbed. Clarify 3,000-image test-split statement versus 1,500 source images. Define PACS/ECE/PGD where required.
+P[85]: Introduction
+P[86]: Rewrite opening paragraphs; correct “protecting intellectual characteristic,” “have showed,” legal overstatements, filler and malformed punctuation. Distinguish copyright attribution from watermark presence.
+P[87]: Literature review
+P[88]: Remove discourse padding; reconstruct references and establish verifiable, citation-supported gap. Avoid claiming novelty solely from lack of directly identical studies.
+P[89]: System overview / algorithms
+P[90]: Replace malformed algorithm prose with numbered, reproducible pseudocode. Check scheme definitions, strength sampling, label generation and source-image independence.
+P[91]: Dataset / validation
+P[92]: Use consistent COCO val2017 terminology, source-image counts, image-level versus sample-level counts, watermark survival criteria and distortion units.
+P[93]: Experimental setup / results
+P[94]: Use one frozen final seven-scheme primary checkpoint. Label four-scheme and hold-one-out results as separate experiments. Correct AUC definition and threshold semantics.
+P[95]: Neural-watermarker evaluation
+P[96]: Keep zero-shot 0.534 and adapted 0.851 as separate conditions; relegate historical 0.696/0.925 to explicitly labeled protocol comparisons. Report StegaStamp detector scores, not just victim-bit recovery.
+P[97]: Discussion / findings
+P[98]: Separate dual survival from successful overwriting; moderate shortcut-learning claims and deployment readiness. Distinguish AUC stability from operating-point reliability.
+P[99]: Conclusion
+P[100]: Replace unsupported “disprove” and unqualified deployment language; retain key limitations and final verified metrics only.
+P[101]: References
+P[102]: Add a References heading; remove stray “99”; rebuild citations in journal style with exact article titles, complete metadata and matching in-text citations.
+P[103]: Figures / tables / captions
+P[104]: Standardize “Fig. 1”/“Table 1” references; ensure captions explain acronyms, experimental denominators, uncertainty and checkpoint identity. Visually verify figure readability and table overflow.
+P[105]: Declarations
+P[106]: Use “The authors declare no competing interests.” Replace hedged author-contribution language with factual contributions verified by authors.
+P[107]: Suggested revised passages
+P[108]: Opening of Introduction
+P[109]: Digital image watermarking is used to embed provenance and ownership-related signals into visual content. However, an adversary can apply a second watermark to an already watermarked image, potentially altering the recoverability of the original message. This study examines whether the resulting processing history can be detected from image pixels without access to embedding keys or a reference database.
+P[110]: Competing Interests
+P[111]: The authors declare no competing interests.
+P[112]: Data Availability
+P[113]: Code, experiment configurations, model checkpoints, and evaluation scripts are available at the project repository [verify completeness and release version]. The original MS-COCO images are available from the dataset provider and are not redistributed. Source-image split identifiers and preprocessing details should be supplied to support replication.
+P[114]: Cautious shortcut-learning statement
+P[115]: A linear classifier using ten residual-energy and spectral features achieved an AUC of 0.571. This result suggests that the selected aggregate statistics do not fully explain RW-Guard’s discrimination, but it does not exclude nonlinear or spatially structured shortcut features.
+P[116]: Cautious neural generalization statement
+P[117]: Zero-shot transfer to TrustMark was weak on the stratified evaluation (AUC 0.534), whereas supervised adaptation with TrustMark examples improved AUC to 0.851. These findings support supervised transfer but do not establish universal cross-family generalization.
+P[118]: Final submission checklist
+P[119]: ☐ Freeze final seven-scheme checkpoint and validation-selected threshold
+P[120]: ☐ Regenerate all principal test metrics and tables
+P[121]: ☐ Complete distortion-matched shortcut controls
+P[122]: ☐ Separate zero-shot neural evaluation and supervised adaptation
+P[123]: ☐ Stratify overwrite, dual-survival and failed-embedding outcomes
+P[124]: ☐ Calculate low-FPR and fixed-threshold confidence intervals
+P[125]: ☐ Evaluate independent training seeds on the same test set
+P[126]: ☐ Reconcile abstract, main results and conclusion
+P[127]: ☐ Rebuild and verify all reference entries
+P[128]: ☐ Review every caption, equation, table and figure at final journal page size
+P[129]: ☐ Proofread the entire revised manuscript again after scientific updates
+
+--- TABLES IN FINAL REVIEW.DOCX ---
+
+Table 0 (rows: 4, cols: 2):
+  R0: Condition | ROC-AUC
+  R1: Zero-shot, stratified negatives | 0.534
+  R2: Earlier zero-shot, unstratified negatives | 0.696
+  R3: Supervised adaptation with 15% TrustMark exposure | 0.851
+
+Table 1 (rows: 238, cols: 5):
+  R0: Section / paragraph | Original text | Problem type | Suggested correction | Reason
+  R1: P4 | Digital image watermarking provides machine-readable provenance and copyright signaling, but remains vulnerable to re-watermarking attacks where an adversary embeds a secondary watermark over an existing one. W […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R2: P7 | ,. | Punctuation | . | Remove malformed comma before period
+  R3: P7 | at least for now | Academic style | [delete] | Delete vague filler
+  R4: P7 | intellectual characteristic | Terminology | intellectual property | Use appropriate legal/academic term
+  R5: P7 | Digital image watermarking has become a central operation for claiming content provenance, protecting intellectual characteristic, and following with emerging disclosure regulations for AI-generated media,. Tha […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R6: P8 | Along these dimensions | Academic style | [delete] | Delete generic transition
+  R7: P8 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R8: P8 | have showed | Grammar | have shown | Correct past participle
+  R9: P8 | Deep-learning-based watermarking methods, built on CNNs, GANs, transformers and diffusion models, have showed strong imperceptibility, robustness trade-offs. Along these dimensions, contemporary strategies such […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R10: P9 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R11: P9 | In this broader context | Academic style | [delete] | Delete generic transition
+  R12: P9 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R13: P9 | Parallel forensic work has disclosed that watermark removal attacks leave detectable statistical and spectral artefacts, giving rise to Watermark Removal Detection (WRD) classifiers that reach very high true-po […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R14: P18 | ,. | Punctuation | . | Remove malformed comma before period
+  R15: P21 | A central tension in watermark design is the trade-off between robustness to environmental distortion and security against analytical adversaries . To survive JPEG compression, blurring and scaling, both classi […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R16: P23 | ,. | Punctuation | . | Remove malformed comma before period
+  R17: P23 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R18: P23 | Earlier work treated watermark removal as a denoising or “purification” issue, modelling the watermark as additive, pixel-level noise to be removed with generative priors,; bulychev et al. rather gather that wa […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R19: P24 | ,. | Punctuation | . | Remove malformed comma before period
+  R20: P24 | From this perspective | Academic style | [delete] | Delete generic transition
+  R21: P24 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R22: P24 | Overwriting as an attack primitive predates this project's framing; and thus, chen et al. study an overwriting attack and defence for image-processing neural network watermarks, revealing high-frequency compone […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R23: P25 | ,. | Punctuation | . | Remove malformed comma before period
+  R24: P25 | at least for now | Academic style | [delete] | Delete vague filler
+  R25: P25 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R26: P25 | A broader body of 2024-2026 work independently is meeting on the same conclusion from the removal side, such as ordinary diffusion-based image editing, not just dedicated attacks, is often enough to erase a wat […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R27: P27 | Within this framework | Academic style | [delete] | Delete generic transition
+  R28: P27 | Removal attacks are not forensically free. Evennou and Kijak  and Goonatilake and Ateniese  independently are revealing that generative/adversarial removal pipelines leave characteristic statistical and spectra […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R29: P28 | ,. | Punctuation | . | Remove malformed comma before period
+  R30: P28 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R31: P28 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R32: P28 | Two contemporaneous 2026 frameworks narrow the specific gap the current examination targets further than the removal-forensics literature above,; and thus, neither paper’s central task is the precise single-vs- […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R33: P29 | ,. | Punctuation | . | Remove malformed comma before period
+  R34: P29 | In light of this dynamic | Academic style | [delete] | Delete generic transition
+  R35: P29 | This is exactly the gap this project targets - the WRD literature  is built and assessed for watermark removal, and the attack literature  analyses re-watermarking as an evasion/forgery strategy without reveali […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R36: P35 | ,. | Punctuation | . | Remove malformed comma before period
+  R37: P35 | ,, | Punctuation | , | Remove duplicated comma
+  R38: P35 | rW-Guard | Capitalization | RW-Guard | Use official system name
+  R39: P37 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R40: P39 | ,. | Punctuation | . | Remove malformed comma before period
+  R41: P39 | at least for now | Academic style | [delete] | Delete vague filler
+  R42: P39 | In light of this dynamic | Academic style | [delete] | Delete generic transition
+  R43: P39 | Because, openly available neural watermarkers (StegaStamp , Stable Signature ) need large pretrained models that are impractical to reproduce end-to-end within this project's scope, seven watermark schemes were […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R44: P41 | ,. | Punctuation | . | Remove malformed comma before period
+  R45: P41 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R46: P41 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R47: P41 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R48: P47 | ,. | Punctuation | . | Remove malformed comma before period
+  R49: P48 | In this broader context | Academic style | [delete] | Delete generic transition
+  R50: P49 | ,. | Punctuation | . | Remove malformed comma before period
+  R51: P55 | ,. | Punctuation | . | Remove malformed comma before period
+  R52: P55 | at least for now | Academic style | [delete] | Delete vague filler
+  R53: P55 | data is educed | Grammar/word choice | data are derived | Use standard academic phrasing
+  R54: P55 | Training and in-distribution evaluation data is educed from MS-COCO val2017 (5,000 natural photographs of everyday scenes and objects, alongside people), at least for now, and cross-domain evaluation applies PA […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R55: P58 | ,. | Punctuation | . | Remove malformed comma before period
+  R56: P60 | ,. | Punctuation | . | Remove malformed comma before period
+  R57: P60 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R58: P60 | To verify that the seven methods outlined in Section 3.1 generate data that is realistic for this issue, i.e. genuinely unnoticeable watermarks that carry a genuinely readable message,. A re-watermarking attack […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R59: P61 | ,. | Punctuation | . | Remove malformed comma before period
+  R60: P62 | at least for now | Academic style | [delete] | Delete vague filler
+  R61: P63 | ,. | Punctuation | . | Remove malformed comma before period
+  R62: P65 | ,. | Punctuation | . | Remove malformed comma before period
+  R63: P65 | at least in principle | Academic style | [delete] | Delete unsupported qualifier
+  R64: P65 | Same-scheme re-watermarking with dct_qim, dwt_qim and fft_ring drives victim message survival close to chance (0.52-0.76), verifying the embeddings are, in effect, genuinely overwritten, the behaviour reported  […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R65: P67 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R66: P67 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R67: P67 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R68: P69 | ,. | Punctuation | . | Remove malformed comma before period
+  R69: P69 | From this perspective | Academic style | [delete] | Delete generic transition
+  R70: P70 | ,. | Punctuation | . | Remove malformed comma before period
+  R71: P71 | ,. | Punctuation | . | Remove malformed comma before period
+  R72: P71 | in practice | Academic style | [delete] | Delete unnecessary filler
+  R73: P71 | Along these dimensions | Academic style | [delete] | Delete generic transition
+  R74: P72 | ,. | Punctuation | . | Remove malformed comma before period
+  R75: P72 | In light of this dynamic | Academic style | [delete] | Delete generic transition
+  R76: P75 | AUC (domain under | Technical terminology | AUC (area under | AUC denotes area under the curve
+  R77: P75 | Metrics. AUC (domain under the ROC curve is reported; 0.5 = chance, 1.0 = perfect), TPR@1%FPR (true-positive rate when the threshold is set to allow at most 1% false positives on that condition's own negatives) […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R78: P76 | ,. | Punctuation | . | Remove malformed comma before period
+  R79: P76 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R80: P76 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R81: P76 | Scale of experimentation and reported checkpoint. All headline numbers in Sections 5.2-5.5 and 6 are from runs/baseline_e9/best.pt, evaluated on the full 1,500-image COCO test split and the full PACS cross-doma […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R82: P81 | ,. | Punctuation | . | Remove malformed comma before period
+  R83: P81 | Validation AUC for the reported checkpoint is reaching 0.860 at epoch 9 (logit threshold fixed at that point, Section 5.1),. Taken together, three independently-seeded 15-epoch runs on the harder, complete seve […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R84: P83 | ,. | Punctuation | . | Remove malformed comma before period
+  R85: P83 | at least for now | Academic style | [delete] | Delete vague filler
+  R86: P83 | ROC-AUC is stable across all three tested resolutions (0.859-0.860) despite training only on 128 px crops, substantiating the resolution-agnostic pooling design (G3) transfers to unseen input sizes, and stays w […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R87: P87 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R88: P87 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R89: P90 | ,. | Punctuation | . | Remove malformed comma before period
+  R90: P90 | From this perspective | Academic style | [delete] | Delete generic transition
+  R91: P91 | ,. | Punctuation | . | Remove malformed comma before period
+  R92: P91 | In light of this dynamic | Academic style | [delete] | Delete generic transition
+  R93: P91 | (b) Dedicated hold-one-scheme-out. In light of this dynamic, two extra models were trained from scratch on the complete seven-scheme testbed with one method withheld wholly (, holdout): holdout_dct (withholding […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R94: P92 | at least in principle | Academic style | [delete] | Delete unsupported qualifier
+  R95: P92 | The two experiments agree closely (AUC 0.82 unseen-attacker, 0.58-0.59 unseen-both), despite using independently trained models and different held-out schemes, which is reassuring evidence that the pattern is a […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R96: P93 | ,. | Punctuation | . | Remove malformed comma before period
+  R97: P100 | ,. | Punctuation | . | Remove malformed comma before period
+  R98: P100 | ,, | Punctuation | , | Remove duplicated comma
+  R99: P100 | AUC remains high (0.82-0.90) across all four PACS domains, more exactly highest on cartoon and sketch,, and still the photo-calibrated fixed threshold is catching only 2.8% of re-watermarked cartoons and 0.3% o […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R100: P102 | ,. | Punctuation | . | Remove malformed comma before period
+  R101: P102 | To test whether the three design choices motivated in Section 3.3 (fixed high-pass front end, residual backbone, resolution-agnostic pooling) are actually load-bearing, three alternative architectures were trai […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R102: P103 | ,. | Punctuation | . | Remove malformed comma before period
+  R103: P104 | ,. | Punctuation | . | Remove malformed comma before period
+  R104: P104 | The result is an unambiguous three-way collapse: removing only the fixed high-pass filter (holding the rest of ForensicNet's architecture constant) drops validation AUC from 0.85 to 0.515, i.e. to chance; an ar […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R105: P106 | ,. | Punctuation | . | Remove malformed comma before period
+  R106: P106 | autonomous training | Word choice | independent training | Use conventional ML terminology
+  R107: P107 | ,. | Punctuation | . | Remove malformed comma before period
+  R108: P107 | namely | Misused connector | [delete] | Remove when used as title filler
+  R109: P107 | Three independent runs of the full training configuration, differing only in random seed, converge to a tight 0.845-0.848 band (mean 0.847, range 0.003); this both is confirming the finding is not seed-sensitiv […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R110: P109 | Section 5.3's benign-post-processing test implements exactly one operation at a time (JPEG or noise or blur or brightness), which likely understates what a real redistribution pipeline does. An additional scrip […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R111: P112 | ,. | Punctuation | . | Remove malformed comma before period
+  R112: P114 | ,. | Punctuation | . | Remove malformed comma before period
+  R113: P114 | In light of this dynamic | Academic style | [delete] | Delete generic transition
+  R114: P114 | The undefended reported checkpoint flags 40.0% of re-watermarked positives at the fixed operating threshold with no attack,. In light of this dynamic, under a 10-step PGD attack with, smaller than the watermark […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R115: P116 | ,. | Punctuation | . | Remove malformed comma before period
+  R116: P117 | ,. | Punctuation | . | Remove malformed comma before period
+  R117: P117 | Attempt 1 (weak train-time attack). The detector was trained with a 2-epoch clean warm-up followed by 3-step PGD adversarial examples at substituted into the half of every batch; this reached a reasonable clean […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R118: P118 | ,. | Punctuation | . | Remove malformed comma before period
+  R119: P118 | ,, | Punctuation | , | Remove duplicated comma
+  R120: P118 | Within this framework | Academic style | [delete] | Delete generic transition
+  R121: P118 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R122: P118 | Attempt 2 (stronger train-time attack). Training did not meet, such as after the 2-epoch clean warm-up, validation AUC oscillated at chance level (0.49-0.52) for the remaining 13 epochs: the stronger adversaria […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R123: P119 | ,. | Punctuation | . | Remove malformed comma before period
+  R124: P119 | Given two recorded failures and a limited remaining time budget before submission, we deliberately decided not to attempt a third run (e.g. with a schedule re-tuned specifically for adversarial training, or a c […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R125: P121 | To test whether the forensic signal generalizes beyond classical transform-domain implementations, we evaluated the detector against two deep neural watermarkers: TrustMark (Bui et al., ICCV 2025) and StegaStam […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R126: P122 | ,, | Punctuation | , | Remove duplicated comma
+  R127: P122 | at least for now | Academic style | [delete] | Delete vague filler
+  R128: P123 | Rigorously evaluated against stratified negative controls (including singly watermarked TrustMark images), the classical-only checkpoint achieves a zero-shot ROC-AUC of 0.5344 (95% CI: [0.4531, 0.6053]), indica […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R129: P124 | A secondary, unplanned note is methodologically valuable: at the fixed mixing rate, expanding training from 15 to 20 epochs augmented classical-scheme in-distribution AUC (0.844 0.853, verified by the full six- […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R130: P125 | ,. | Punctuation | . | Remove malformed comma before period
+  R131: P125 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R132: P125 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R133: P125 | indeed | Academic style | [delete] | Delete redundant emphasis
+  R134: P125 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R135: P125 | Unlike the case, this decoupling did not recur at, such as the full six-axis evaluation of Section 5, later re-run on the, 20-epoch checkpoint (Table 1, best row), corroborates classical-scheme performance is k […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R136: P126 | ,. | Punctuation | . | Remove malformed comma before period
+  R137: P126 | Along these dimensions | Academic style | [delete] | Delete generic transition
+  R138: P126 | With full six-axis evaluations now verified and unregressed for all three mixed-training checkpoints in Table 1, this suggests the classical/TrustMark checkpoint-selection misalignment gathered above is particu […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R139: P128 | ,. | Punctuation | . | Remove malformed comma before period
+  R140: P131 | ,. | Punctuation | . | Remove malformed comma before period
+  R141: P132 | ,. | Punctuation | . | Remove malformed comma before period
+  R142: P132 | In light of this dynamic | Academic style | [delete] | Delete generic transition
+  R143: P132 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R144: P132 | forensicNet | Capitalization | ForensicNet | Use model name consistently
+  R145: P133 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R146: P133 | Within this framework | Academic style | [delete] | Delete generic transition
+  R147: P133 | indeed | Academic style | [delete] | Delete redundant emphasis
+  R148: P134 | On AUC (0.859) and qualitative robustness pattern, our findings are directionally uniform with the WRD literature: the foundational signal is learnable, generalises to withheld watermark schemes (Section 5.4) a […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R149: P137 | ,. | Punctuation | . | Remove malformed comma before period
+  R150: P138 | ,. | Punctuation | . | Remove malformed comma before period
+  R151: P138 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R152: P138 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R153: P139 | ,. | Punctuation | . | Remove malformed comma before period
+  R154: P139 | Within this framework | Academic style | [delete] | Delete generic transition
+  R155: P140 | ,. | Punctuation | . | Remove malformed comma before period
+  R156: P141 | ,. | Punctuation | . | Remove malformed comma before period
+  R157: P141 | at least for now | Academic style | [delete] | Delete vague filler
+  R158: P141 | Within this framework | Academic style | [delete] | Delete generic transition
+  R159: P142 | Cross-domain shift is coherent with a calibration failure rather than a representation failure, though this is not yet verified. On PACS, AUC stays 0.82-0.90. However, a photo-calibrated threshold is catching 3 […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R160: P143 | ,. | Punctuation | . | Remove malformed comma before period
+  R161: P143 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R162: P143 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R163: P143 | The undefended detector is not adversarially solid, and two attempts to fix this with PGD adversarial training did not succeed,; in fact, both are reported as negative findings (Section 5.9.1). Viewed through t […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R164: P144 | ,. | Punctuation | . | Remove malformed comma before period
+  R165: P144 | In this broader context | Academic style | [delete] | Delete generic transition
+  R166: P144 | indeed | Academic style | [delete] | Delete redundant emphasis
+  R167: P144 | The detector generalises to a real, pretrained neural watermarker; indeed, also, this generalisation is sharpening greatly with tackled mixed training. In this broader context, zero-shot AUC against TrustMark i […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R168: P145 | ,. | Punctuation | . | Remove malformed comma before period
+  R169: P145 | A shortcut-learning explanation for the headline result has not yet been ruled out. Under these conditions, positive examples receive two watermark-embedding operations and negative examples receive zero or one […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R170: P147 | ,. | Punctuation | . | Remove malformed comma before period
+  R171: P147 | A reproducible, seven-scheme watermark embedding/extraction testbed, verified for invisibility and re-watermarking behaviour on real photographs, cross-checked against a real neural watermarker (TrustMark), wit […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R172: P148 | ,. | Punctuation | . | Remove malformed comma before period
+  R173: P149 | ,. | Punctuation | . | Remove malformed comma before period
+  R174: P150 | ,. | Punctuation | . | Remove malformed comma before period
+  R175: P151 | ,. | Punctuation | . | Remove malformed comma before period
+  R176: P152 | at least for now | Academic style | [delete] | Delete vague filler
+  R177: P152 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R178: P166 | ,. | Punctuation | . | Remove malformed comma before period
+  R179: P167 | ,. | Punctuation | . | Remove malformed comma before period
+  R180: P168 | ,. | Punctuation | . | Remove malformed comma before period
+  R181: P170 | ,. | Punctuation | . | Remove malformed comma before period
+  R182: P170 | at least for now | Academic style | [delete] | Delete vague filler
+  R183: P170 | Along these dimensions | Academic style | [delete] | Delete generic transition
+  R184: P170 | All code, the seven-scheme watermark testbed, the three ablation architectures, trained checkpoints for the reported model, the three reproducibility seeds, the two hold-one-scheme-out models, and both adversar […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R185: P172 | ,. | Punctuation | . | Remove malformed comma before period
+  R186: P172 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R187: P172 | The code, seven-scheme watermark testbed, training/evaluation scripts, trained checkpoints, logged random seeds, and result files underlying this report are available at https://github.com/Advaith2380/rw-guard- […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R188: P174 | in practice | Academic style | [delete] | Delete unnecessary filler
+  R189: P176 | at least in principle | Academic style | [delete] | Delete unsupported qualifier
+  R190: P178 | This research presents RW-Guard, a key-free, database-free forensic convolutional framework specifically designed to detect sequential re-watermarking attacks from digital image pixels alone. Across a 7-scheme  […] | Long / overloaded paragraph | Divide into shorter sentences; separate methods, results and limitations. | Paragraph exceeds 420 characters; manually verify sentence boundaries and logical flow.
+  R191: P180 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R192: P180 | Ba, Z., Zhang, Y., Cheng, P., Gong, B., Zhang, X., Wang, Q., & Ren, K. (2025),; Robust Watermarks Leak, like Channel-Aware Feature Extraction Enables Adversarial Watermark Man […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R193: P181 | ,. | Punctuation | . | Remove malformed comma before period
+  R194: P184 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R195: P184 | Fernandez, P., Couairon, G., Jégou, H., Douze, M., & Furon, T. (2023). The Stable Signature, such as Rooting Watermarks in Latent Diffusion Models. ICCV. […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R196: P185 | namely | Misused connector | [delete] | Remove when used as title filler
+  R197: P185 | Goonatilake, Y. N., & Ateniese, G. (2026). Removing the Watermark Is regularly not Enough, namely Forensic Stealth in Generative-AI Watermark Removal. arXiv preprint arXiv:260 […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R198: P186 | ,. | Punctuation | . | Remove malformed comma before period
+  R199: P186 | Yang, J., Yu, H., Li, Q., Miao, Y., Zong, W., Chow, Y.-W., Susilo, W., Wang, C., & Gao, S. (2026),. RemTraceNet, like Few-Shot Forensic Detection of Invisible Watermark Attack […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R200: P188 | indeed | Academic style | [delete] | Delete redundant emphasis
+  R201: P188 | Guo, F., Kang, J., Ming, Q., Davis, E., & Carter, F. (2026); indeed, Vanishing Watermarks, like Diffusion-Based Image Editing Undermines Robust Invisible Watermarking. arXiv p […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R202: P190 | ,. | Punctuation | . | Remove malformed comma before period
+  R203: P191 | indeed | Academic style | [delete] | Delete redundant emphasis
+  R204: P191 | Müller, A., Lukovnikov, D., Thietke, J., Fischer, A., & Quiring, E. (2025); indeed, black-box forgery attacks on semantic watermarks for diffusion models. CVPR. […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R205: P192 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R206: P192 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R207: P192 | Tallam, K., Cava, J. K., Geniesse, C., Erichson, N. B., & Mahoney, M. W. (2025),; in fact, Removing Watermarks with Partial Regeneration applying Semantic Information. arXiv p […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R208: P193 | ,. | Punctuation | . | Remove malformed comma before period
+  R209: P193 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R210: P193 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R211: P193 | Xian, X., Wang, G., Bi, X., Srinivasa, J., Kundu, A., Hong, M., & Ding, J. (2024),; in fact, RAW: A Solid and Agile Plug-and-Play Watermark Framework for AI-Generated Images w […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R212: P194 | which is why | Misused connector | [delete] | Remove when used as title filler
+  R213: P194 | Yang, P., Ci, H., Song, Y., & Shou, M. Z. (2024), which is why steganalysis on Digital Watermarking: Is Your Defense Truly Impervious? arXiv preprint arXiv:2406.09026. […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R214: P195 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R215: P195 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R216: P195 | Zhao, X. Zhang, K. Su, Z. Vasan, S. Grishchenko, I. Kruegel, C. Vigna, G. Wang, Y.-X. & Li, L. (2024),; and thus, invisible image watermarks are, in effect, provably removable […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R217: P196 | ,. | Punctuation | . | Remove malformed comma before period
+  R218: P196 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R219: P196 | Wen, Y., Kirchenbauer, J., Geiping, J., & Goldstein, T. (2023), and Tree-Ring watermarks, such as Fingerprints for diffusion images that are normally invisible and solid,. arX […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R220: P197 | and thus | Academic style | and | Simplify connector; check logical relationship
+  R221: P197 | namely | Misused connector | [delete] | Remove when used as title filler
+  R222: P197 | Tancik, M., Mildenhall, B., & Ng, R. (2020); and thus, StegaStamp, namely Invisible Hyperlinks in Physical Photographs. CVPR. […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R223: P198 | indeed | Academic style | [delete] | Delete redundant emphasis
+  R224: P198 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R225: P198 | Zhu, J., Kaplan, R., Johnson, J., & Fei-Fei, L. (2018); indeed, HiDDeN, such as Hiding Data With Deep Networks. ECCV. […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R226: P199 | ,. | Punctuation | . | Remove malformed comma before period
+  R227: P199 | in fact | Academic style | [delete] | Delete redundant emphasis
+  R228: P199 | Qi, Q., Tang, J., Lee, J., Davis, E., & Carter, F. (2026); in fact, Editing Away the Indication - Diffusion-Based Image Manipulation and the Failure Modes of Robust Watermarki […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R229: P200 | ,. | Punctuation | . | Remove malformed comma before period
+  R230: P200 | indeed | Academic style | [delete] | Delete redundant emphasis
+  R231: P200 | such as | Misused connector | [delete] | Remove when used as title or clause filler
+  R232: P200 | Gu, F., Tang, Q., Wen, T., Davis, E., & Carter, F. (2026); indeed, when Denoising Becomes Unsigning, such as Theoretical and Empirical Analysis of Watermark Fragility, under D […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R233: P203 | ,; | Punctuation | ; | Remove malformed comma before semicolon
+  R234: P203 | Dixit, S., Aziz, A., Bajpai, S., Sharma, V., Chadha, A., Jain, V., & Das, A. (2026),; PECCVAI, like Overcoming the Brittleness of AI Image Watermarking Under Visual Paraphrasi […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.
+  R235: P206 | ,. | Punctuation | . | Remove malformed comma before period
+  R236: P207 | namely | Misused connector | [delete] | Remove when used as title filler
+  R237: P207 | Bui, T., Agarwal, S., & Collomosse, J. (2025). TrustMark, namely Robust Watermarking and Watermark Removal for Arbitrary Resolution Images. ICCV. […] | Reference corruption | Replace with verified bibliographic record; retain exact original title. | Reference titles must not be paraphrased or modified.

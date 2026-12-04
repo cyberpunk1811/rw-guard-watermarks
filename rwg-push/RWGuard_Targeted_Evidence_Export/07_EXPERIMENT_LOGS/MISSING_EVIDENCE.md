@@ -1,0 +1,4 @@
+# Missing Original Artifact Notice — `07_EXPERIMENT_LOGS`
+
+- **Training console stdout `.log` files**: Epoch-level training loss and validation ROC-AUC metrics are completely preserved in `runs/*/history.json` (`rwg-push` and `rewm-guard`), and remediation step execution logs (`section_A..E_execution.log`, `dataset_manifest_reconciliation.log`, `13_audit_reproduction.log`) are exported in `original_logs/`. However, the raw terminal stdout text logs of the original training runs (`train.py` console prints) and original `sanity_check.py` / `evaluate.py` stdout captures were not redirected to `.log` files on disk.
+- **Large duplicate perceptual hash CSVs (`01..03` ~3 MB total)**: Stored directly in `03_NEAR_DUPLICATE_AUDIT/original_results/` to avoid duplication in `07_EXPERIMENT_LOGS/supplementary_outputs/`.

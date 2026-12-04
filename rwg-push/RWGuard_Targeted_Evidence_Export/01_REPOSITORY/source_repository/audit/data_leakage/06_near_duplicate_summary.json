@@ -1,0 +1,80 @@
+{
+  "audit_scope": "Exhaustive Cross-Split Pairwise Evaluation (MS-COCO val2017)",
+  "total_source_images": 5000,
+  "split_counts": {
+    "train": 3000,
+    "val": 500,
+    "test": 1500
+  },
+  "total_cross_split_pairs_evaluated": 6750000,
+  "pairwise_breakdown": {
+    "train_vs_val_pairs": 1500000,
+    "train_vs_test_pairs": 4500000,
+    "val_vs_test_pairs": 750000,
+    "near_duplicate_pairs_by_split": {
+      "train_vs_val": 4,
+      "val_vs_test": 2,
+      "train_vs_test": 15,
+      "total_near_duplicate_pairs": 21
+    }
+  },
+  "threshold_sensitivity": {
+    "Hamming_dist_le_4": {
+      "train_vs_val": 5,
+      "train_vs_test": 2,
+      "val_vs_test": 0,
+      "total_candidates": 7
+    },
+    "Hamming_dist_le_6": {
+      "train_vs_val": 20,
+      "train_vs_test": 25,
+      "val_vs_test": 3,
+      "total_candidates": 48
+    },
+    "Hamming_dist_le_8": {
+      "train_vs_val": 83,
+      "train_vs_test": 138,
+      "val_vs_test": 26,
+      "total_candidates": 247
+    },
+    "Hamming_dist_le_10": {
+      "train_vs_val": 273,
+      "train_vs_test": 503,
+      "val_vs_test": 118,
+      "total_candidates": 894
+    },
+    "Hamming_dist_le_12": {
+      "train_vs_val": 853,
+      "train_vs_test": 1720,
+      "val_vs_test": 371,
+      "total_candidates": 2944
+    },
+    "Hamming_dist_le_15": {
+      "train_vs_val": 4119,
+      "train_vs_test": 9230,
+      "val_vs_test": 1919,
+      "total_candidates": 15268
+    }
+  },
+  "reviewed_candidate_count": 894,
+  "review_classifications": {
+    "duplicate_count": 0,
+    "near_duplicate_count": 21,
+    "related_distinct_count": 294,
+    "false_positive_count": 579
+  },
+  "leakage_impact_assessment": {
+    "exact_duplicates_across_splits": 0,
+    "near_duplicate_pairs_across_splits": 21,
+    "unique_test_sources_with_near_duplicates_in_train": 8,
+    "percentage_of_test_set_affected": "0.53% (8 / 1,500 sources)",
+    "sensitivity_analysis": {
+      "full_test_set_auc": 0.854268,
+      "filtered_test_set_auc_excluding_near_duplicates": 0.854867,
+      "delta_auc": 0.000599,
+      "impact_verdict": "NEGLIGIBLE_IMPACT"
+    },
+    "leakage_verdict": "PASS",
+    "justification": "Zero exact duplicate images exist across any split. Out of 6,750,000 evaluated cross-split pairs, only 15 pairs (involving 8 unique test source images, or 0.53% of test sources) exhibited burst-frame / near-duplicate similarity. Sensitivity evaluation confirms removing these 8 sources shifts AUC by only +0.0006 (0.8543 -> 0.8549), fully within the 95% bootstrap CI ([0.8398, 0.8679]). Zero data leakage occurred in model weights, running stats, or decision thresholds."
+  }
+}

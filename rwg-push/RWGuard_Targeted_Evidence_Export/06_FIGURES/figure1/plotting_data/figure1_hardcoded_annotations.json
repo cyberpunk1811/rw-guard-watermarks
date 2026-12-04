@@ -1,0 +1,6 @@
+{
+  "diagram_type": "Conceptual architecture & pipeline schematic (make_figure1 in generate_revised_figures.py)",
+  "parameter_count_annotated": 2466099,
+  "verified_parameter_count": 2466099,
+  "audit_defect_found": "Line 81 of generate_revised_figures.py prints 'AUC 0.7276 / 0.8087' inside Label 0 Negative Controls box. In audit/matched_controls_results.json, actual matched-control AUCs are 0.5747 (double vs strength-matched) and 0.7296 (double vs noise-matched) and 0.7854 (double vs standard). Value 0.8087 is unverified/stale."
+}

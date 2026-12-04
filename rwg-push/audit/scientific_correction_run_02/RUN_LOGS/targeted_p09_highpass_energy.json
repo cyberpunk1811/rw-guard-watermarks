@@ -1,0 +1,42 @@
+{
+  "rewm_double": {
+    "hp_raw_l1_mean": 11.823944303194681,
+    "hp_raw_l1_sd": 5.207056358905014,
+    "hp_raw_rms_mean": 23.6137353293101,
+    "hp_raw_rms_sd": 7.348895790648172,
+    "bn_hp_rms_mean": 0.9110936993360519,
+    "bn_hp_rms_sd": 0.31987999241811854
+  },
+  "single_strength_matched": {
+    "hp_raw_l1_mean": 11.776344697475434,
+    "hp_raw_l1_sd": 5.2293979779288495,
+    "hp_raw_rms_mean": 23.611487293243407,
+    "hp_raw_rms_sd": 7.360126235036245,
+    "bn_hp_rms_mean": 0.9109628084301948,
+    "bn_hp_rms_sd": 0.31986083260474424
+  },
+  "single_noise_matched": {
+    "hp_raw_l1_mean": 12.778164151509603,
+    "hp_raw_l1_sd": 5.040175627604304,
+    "hp_raw_rms_mean": 24.009890155792235,
+    "hp_raw_rms_sd": 7.264967703073959,
+    "bn_hp_rms_mean": 0.9427578492959341,
+    "bn_hp_rms_sd": 0.3128880985665208
+  },
+  "single_standard": {
+    "hp_raw_l1_mean": 11.511608949502309,
+    "hp_raw_l1_sd": 5.260616063201848,
+    "hp_raw_rms_mean": 23.46698105653127,
+    "hp_raw_rms_sd": 7.3857004701247995,
+    "bn_hp_rms_mean": 0.9037814502914746,
+    "bn_hp_rms_sd": 0.32105070980771316
+  },
+  "clean": {
+    "hp_raw_l1_mean": 11.096677947839101,
+    "hp_raw_l1_sd": 5.345766260454691,
+    "hp_raw_rms_mean": 23.301962520281474,
+    "hp_raw_rms_sd": 7.414482882922304,
+    "bn_hp_rms_mean": 0.8952228442827861,
+    "bn_hp_rms_sd": 0.323243612257115
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "source_script": "scripts/run_data_leakage_audit.py",
+  "phash_spec": {
+    "algorithm": "64-bit DCT pHash",
+    "resize": "32x32 bilinear grayscale (L)",
+    "dct": "2D scipy.fft.dct type-2 norm='ortho'",
+    "low_freq_block": "8x8 (d[:8, :8])",
+    "threshold_rule": "d > np.median(d[1:, 1:]) (AC coefficients)",
+    "hash_length_bits": 64
+  },
+  "dhash_spec": {
+    "algorithm": "64-bit horizontal difference dHash",
+    "resize": "9x8 bilinear grayscale (L)",
+    "comparison": "arr[:, 1:] > arr[:, :-1]",
+    "hash_length_bits": 64
+  },
+  "candidate_screening_rule": {
+    "cross_split_pairs_checked": 6750000,
+    "train_val_pairs": 1500000,
+    "train_test_pairs": 4500000,
+    "val_test_pairs": 750000,
+    "criterion": "min(phash_hamming_dist, dhash_hamming_dist) <= 10",
+    "tier_HIGH_SIMILARITY": "min_dist <= 6",
+    "tier_MODERATE_SIMILARITY": "7 <= min_dist <= 8",
+    "tier_BORDERLINE_CANDIDATE": "9 <= min_dist <= 10"
+  },
+  "ssim_spec": {
+    "window": "11x11 Gaussian sigma=1.5",
+    "resolution": "native pair or resized to first image shape grayscale float64 [0,255]",
+    "near_duplicate_criterion": "visual verification + high structural/framing alignment (~SSIM >= 0.50-0.93 with burst/crop framing match)"
+  }
+}

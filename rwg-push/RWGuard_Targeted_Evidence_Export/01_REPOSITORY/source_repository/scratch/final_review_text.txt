@@ -1,0 +1,129 @@
+High-priority scientific and reporting corrections
+Review
+A. The main model is still not trained on all seven schemes
+The revised manuscript explicitly acknowledges that its primary checkpoint was trained on four schemes, with three more added later. The seven-scheme runs produce separate validation AUCs of approximately 0.845–0.848.
+This is more transparent than the previous version, but it does not satisfy the recommendation to use one finalized seven-scheme primary model for the principal evaluation.
+You should train and freeze a seven-scheme model, then report its test performance, robustness, and generalization consistently. The original four-scheme result can remain as a historical or ablation comparison.
+What needed to be done?
+Please consolidate the experiments using one finalized RW-Guard model trained on all seven watermarking schemes.
+Your revised manuscript still uses the earlier four-scheme checkpoint for the main results, although you have already reported three seven-scheme training runs. First, verify whether the checkpoints from those runs are available. Select the final checkpoint using validation performance only.
+Using this frozen model, repeat the main test evaluation, benign transformation tests, resolution tests, PACS cross-domain experiments, and adversarial evaluation. Report ROC-AUC, TPR@1%FPR, fixed-threshold TPR/FPR, and appropriate confidence intervals.
+Keep the hold-one-scheme-out experiments separate, since they require models trained without the withheld scheme. Similarly, distinguish zero-shot neural-watermarker evaluation from supervised adaptation.
+Replace the main results in the abstract, tables, discussion and conclusion with results from the finalized seven-scheme model. The earlier four-scheme results may be retained for comparison, but they should not be presented as the performance of the final model.
+Submit the final checkpoint, configuration, execution commands, result files, and updated manuscript so that the reported results can be verified in a git repo.
+B. Shortcut learning is investigated, but not conclusively ruled out
+The new logistic regression baseline achieves AUC 0.571, compared with RW-Guard's reported 0.877 on stratified samples. This is useful evidence that simple residual-energy and spectral statistics do not explain all of the detector's discrimination.
+However, the conclusion that shortcut learning has been disproved is too strong. A nonlinear CNN may exploit spatially structured perturbation energy that a ten-feature logistic regression cannot capture.
+The next essential control is single watermarking with strength adjusted to match the distortion of double watermarking, followed by evaluation under the same split and threshold. A nonlinear residual-based baseline would also strengthen the claim.
+What needed to be done?
+The shortcut-learning analysis in your revised manuscript is a useful improvement, but the existing logistic regression experiment is not sufficient to establish that RW-Guard learns a distinctive signature of sequential watermark embedding.
+Please conduct the following additional experiments.
+Distortion-matched control: Generate single-watermarked images with embedding strength adjusted to match the PSNR/MSE of the corresponding double-watermarked images. Use the same held-out source images and compare single versus double watermarking using the frozen final seven-scheme model.
+Nonlinear baseline: Train a Random Forest or XGBoost classifier using the existing residual-energy and spectral features. Compare it with logistic regression and RW-Guard under the same evaluation protocol.
+Matched-noise control: Evaluate single-watermarked images with additional noise matched to the distortion of double-watermarked images. Report the complete detection metrics, not only the average model score.
+For each experiment, report ROC-AUC, TPR@1%FPR, fixed-threshold TPR/FPR and 95% confidence intervals. Verify that the distortion distributions are actually matched.
+Revise the manuscript's claim that shortcut learning has been disproved. The conclusion must reflect what the additional controls demonstrate.
+Submit the experimental configuration, result tables, code and updated manuscript in git repo.
+C. Neural-watermarker generalization is weaker than the headline suggests
+The revised manuscript reports the following TrustMark results:
+The stratified result is the more informative zero-shot evaluation. At AUC 0.534, the model is barely better than random ranking on that setting.
+The adapted result is encouraging, but it demonstrates supervised transfer, not universal cross-family generalization. The StegaStamp result establishes watermark overwrite behavior, but the presented table does not establish a comparable full RW-Guard detection benchmark on StegaStamp.
+There is also a reporting inconsistency: the revised conclusion still repeats the older 0.696 and 0.925 TrustMark figures as favorable findings, while the new abstract uses 0.534 and 0.851. The authors need to reconcile these experimental protocols and identify one primary result.
+What needed to be done?
+The revised manuscript has improved the evaluation of neural watermarking systems, but the evidence for cross-family generalization is still insufficient.
+Please address the following points:
+Using the finalized seven-scheme RW-Guard checkpoint, repeat the zero-shot TrustMark evaluation with stratified negative controls. Report ROC-AUC, TPR@1%FPR, fixed-threshold TPR/FPR and 95% confidence intervals.
+Extend the StegaStamp experiment beyond watermark extraction accuracy. Evaluate whether RW-Guard can distinguish singly-watermarked from doubly-watermarked StegaStamp images without prior StegaStamp training exposure.
+Clearly separate zero-shot experiments from supervised adaptation experiments. State the training data, neural-watermarker exposure, checkpoint and test dataset for each condition.
+Reconcile the conflicting TrustMark results. The abstract and updated Results section report 0.534 and 0.851, while the Discussion and Contributions sections still report 0.696 and 0.925. These results must be presented under their correct experimental protocols.
+Avoid claiming universal or scheme-agnostic generalization unless the results demonstrate reliable detection on unseen watermarking families. If zero-shot performance remains near chance, report this limitation clearly.
+Submit the updated result tables, experiment configurations, checkpoints and revised manuscript.
+D. Ownership forgery is still not fully established
+The manuscript now acknowledges that many combinations preserve both watermark messages. It reports that approximately 88.7% of collisions result in dual survival.
+That is a valuable finding, but it changes the interpretation of the problem. The detector is primarily identifying sequential watermark embedding, not necessarily successful suppression of the original owner's watermark.
+The students should report detection separately for successful overwrite, dual survival, and failed embedding cases, with explicit success criteria. Without this, the paper should avoid treating all positive samples as successful ownership forgery.
+What needed to be done?
+The revised manuscript reports that approximately 88.7% of re-watermarking cases result in dual watermark survival. This raises an important question about the actual task performed by RW-Guard.
+Your current positive class includes all images that undergo two watermark embedding operations, regardless of whether the second watermark successfully suppresses the original watermark.
+Please perform an attack-outcome-stratified evaluation.
+First, define clear recovery or verification criteria for the victim and attacker watermarks. Use these criteria to classify the re-watermarked test images into four categories: successful overwrite, dual survival, failed attacker embedding, and both watermarks unrecoverable.
+Report the number and percentage of samples in each category. Verify the reported 88.7% dual-survival result and clearly state how it was calculated.
+Next, evaluate the frozen final seven-scheme RW-Guard model separately on each category. Report the detection rate at the fixed validation-calibrated threshold, along with sample counts and confidence intervals. Also report category-specific ROC-AUC and TPR@1%FPR against common singly-watermarked controls where sample sizes permit.
+Discuss whether the detector performs differently for successful overwriting and dual watermark survival.
+Finally, revise the Discussion and Conclusion to distinguish detection of sequential watermark embedding from successful watermark suppression and ownership forgery. Avoid claiming that RW-Guard proves ownership forgery unless the experiments directly support that conclusion.
+Please submit the outcome-classification criteria, results tables, evaluation scripts and revised manuscript.
+E. Statistical analysis remains incomplete
+You have added confidence intervals for selected AUC values. However, the earlier review requested uncertainty estimates for low-FPR detection, fixed-threshold TPR/FPR, seed-to-seed test results, and model comparisons.
+Those are particularly important because the reported main model achieves only 16.5% TPR at 1% FPR, while its validation-calibrated threshold produces 3.5% FPR on the test set.
+The revised manuscript does not yet establish reliable low-false-positive-rate performance for practical forensic deployment.
+How to conduct statistical evaluation?
+The revised manuscript includes confidence intervals for selected ROC-AUC results, but the statistical evaluation is still incomplete.
+Please complete the following analyses using the finalized seven-scheme RW-Guard model.
+Report 95% confidence intervals for ROC-AUC, TPR@1%FPR, fixed-threshold TPR and fixed-threshold FPR.
+Perform a source-image-level bootstrap analysis using at least 2,000 replicates. Keep the validation-calibrated threshold fixed when evaluating test performance. Clearly distinguish TPR@1%FPR calculated using the test ROC from performance at the validation-selected threshold.
+Evaluate the existing three independently seeded seven-scheme checkpoints on the same held-out test set. Report individual test results, mean and standard deviation. If feasible, extend the experiment to five seeds.
+Compare RW-Guard with the baseline classifiers using paired statistical analysis. Report confidence intervals for differences in ROC-AUC and low-FPR detection performance.
+Investigate why the threshold calibrated for 1% FPR on validation produces 3.5% FPR on the test set. Report the number of independent negative samples, validation and test score distributions, threshold-selection procedure, and uncertainty around both FPR estimates.
+Provide one consolidated statistical results table covering the final model, baseline comparisons and independent training runs.
+Revise the Discussion and Conclusion to acknowledge the limited detection sensitivity at strict false-positive-rate operating points. Avoid claiming deployment readiness unless supported by the results.
+Please submit the prediction scores, source-image identifiers, statistical analysis scripts, confidence interval calculations and revised manuscript.
+Recommended order
+Complete A first. Verify the existing seven-scheme checkpoints, select the final model using validation data, freeze its threshold and produce the main test results.
+Complete D and B next. These experiments establish what the detector actually detects and whether it relies on shortcuts.
+Complete C. Test zero-shot generalization using the frozen model. Keep supervised adaptation experiments separate.
+Complete E last. Calculate the final statistical results after all experiments have produced their prediction scores. The statistical methods and data collection requirements should nevertheless be specified before testing.
+Unsupported conclusions: Replace “disprove” and “confirms complete signal overwrite” with narrower claims justified by controls and measured extraction outcomes.
+References: Reconstruct references from original bibliographic records. Multiple titles contain intrusive filler words; verify author names, dates, venues, identifiers and in-text citation matching.
+Detailed paragraph-level correction register
+The following register enumerates detected textual defects across the manuscript. Proposed edits are local corrections, not substitutes for scientific verification. A row can contain several instances of the same defect.
+Section-by-section editorial summary
+Title / Authors
+Title is serviceable; ensure key-free claims match the threat model. Normalize affiliation superscripts and corresponding-author details.
+Abstract / Keywords
+Fix it within 250 words max.
+Remove overclaims (“demonstrating”, “complete signal overwrite”); identify actual four-scheme checkpoint versus seven-scheme testbed. Clarify 3,000-image test-split statement versus 1,500 source images. Define PACS/ECE/PGD where required.
+Introduction
+Rewrite opening paragraphs; correct “protecting intellectual characteristic,” “have showed,” legal overstatements, filler and malformed punctuation. Distinguish copyright attribution from watermark presence.
+Literature review
+Remove discourse padding; reconstruct references and establish verifiable, citation-supported gap. Avoid claiming novelty solely from lack of directly identical studies.
+System overview / algorithms
+Replace malformed algorithm prose with numbered, reproducible pseudocode. Check scheme definitions, strength sampling, label generation and source-image independence.
+Dataset / validation
+Use consistent COCO val2017 terminology, source-image counts, image-level versus sample-level counts, watermark survival criteria and distortion units.
+Experimental setup / results
+Use one frozen final seven-scheme primary checkpoint. Label four-scheme and hold-one-out results as separate experiments. Correct AUC definition and threshold semantics.
+Neural-watermarker evaluation
+Keep zero-shot 0.534 and adapted 0.851 as separate conditions; relegate historical 0.696/0.925 to explicitly labeled protocol comparisons. Report StegaStamp detector scores, not just victim-bit recovery.
+Discussion / findings
+Separate dual survival from successful overwriting; moderate shortcut-learning claims and deployment readiness. Distinguish AUC stability from operating-point reliability.
+Conclusion
+Replace unsupported “disprove” and unqualified deployment language; retain key limitations and final verified metrics only.
+References
+Add a References heading; remove stray “99”; rebuild citations in journal style with exact article titles, complete metadata and matching in-text citations.
+Figures / tables / captions
+Standardize “Fig. 1”/“Table 1” references; ensure captions explain acronyms, experimental denominators, uncertainty and checkpoint identity. Visually verify figure readability and table overflow.
+Declarations
+Use “The authors declare no competing interests.” Replace hedged author-contribution language with factual contributions verified by authors.
+Suggested revised passages
+Opening of Introduction
+Digital image watermarking is used to embed provenance and ownership-related signals into visual content. However, an adversary can apply a second watermark to an already watermarked image, potentially altering the recoverability of the original message. This study examines whether the resulting processing history can be detected from image pixels without access to embedding keys or a reference database.
+Competing Interests
+The authors declare no competing interests.
+Data Availability
+Code, experiment configurations, model checkpoints, and evaluation scripts are available at the project repository [verify completeness and release version]. The original MS-COCO images are available from the dataset provider and are not redistributed. Source-image split identifiers and preprocessing details should be supplied to support replication.
+Cautious shortcut-learning statement
+A linear classifier using ten residual-energy and spectral features achieved an AUC of 0.571. This result suggests that the selected aggregate statistics do not fully explain RW-Guard’s discrimination, but it does not exclude nonlinear or spatially structured shortcut features.
+Cautious neural generalization statement
+Zero-shot transfer to TrustMark was weak on the stratified evaluation (AUC 0.534), whereas supervised adaptation with TrustMark examples improved AUC to 0.851. These findings support supervised transfer but do not establish universal cross-family generalization.
+Final submission checklist
+☐ Freeze final seven-scheme checkpoint and validation-selected threshold
+☐ Regenerate all principal test metrics and tables
+☐ Complete distortion-matched shortcut controls
+☐ Separate zero-shot neural evaluation and supervised adaptation
+☐ Stratify overwrite, dual-survival and failed-embedding outcomes
+☐ Calculate low-FPR and fixed-threshold confidence intervals
+☐ Evaluate independent training seeds on the same test set
+☐ Reconcile abstract, main results and conclusion
+☐ Rebuild and verify all reference entries
+☐ Review every caption, equation, table and figure at final journal page size
+☐ Proofread the entire revised manuscript again after scientific updates

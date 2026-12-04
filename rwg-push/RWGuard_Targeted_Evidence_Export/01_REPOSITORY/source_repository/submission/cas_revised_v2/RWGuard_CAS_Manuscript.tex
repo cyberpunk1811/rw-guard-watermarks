@@ -1,0 +1,915 @@
+\documentclass[a4paper,fleqn]{cas-sc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{graphicx,booktabs,longtable,array,calc,amsmath,amssymb,hyperref,url}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{algorithm,algpseudocode}
+\usepackage{etoolbox}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+% CAS delayed floats add artwork pages after the class writes its last-page marker.
+% Adjust this audit-verified total after substantive edits.
+\AtBeginDocument{\gdef\lastpage{22}}
+\begin{document}
+\shorttitle{RW-Guard: sequential re-watermarking forensics}
+\shortauthors{Rajesh et al.}
+\title[mode=title]{RW-Guard: Key-Free Forensic Detection of Sequential Re-Watermarking in Digital Images}
+\author[1]{Advaith Rajesh}
+\author[1]{Asrar}
+\author[1]{Riz Eapen}
+\affiliation[1]{organization={Vellore Institute of Technology},city={Vellore},state={Tamil Nadu},country={India}}
+\begin{abstract}
+Digital image watermarking supports provenance claims but can be challenged when an adversary embeds a second watermark over an existing one. We investigate passive, key-free detection of sequential image re-watermarking using RW-Guard, a convolutional forensic classifier (\texttt{ForensicNet}) preceded by a fixed nine-channel high-pass residual filter bank. The primary benchmark covers seven classical embedding schemes (\texttt{dct\_qim}, \texttt{dwt\_qim}, \texttt{ss\_spatial}, \texttt{fft\_ring}, \texttt{nmp\_freq}, \texttt{svd\_qim}, and \texttt{dct\_svd}) evaluated on 1,500 held-out MS-COCO source photographs (3,000 test samples: 1,500 sequentially re-watermarked positives paired with stratified negative controls comprising 762 unwatermarked and 738 singly watermarked images, supplemented by isolated single-only and distortion-matched controls). The frozen primary model achieved ROC-AUC 0.8543 (95\% source-grouped bootstrap confidence interval 0.8408--0.8674) on the stratified benchmark and 0.7288 against single-only negatives. At the empirical 1\% test false-positive rate ($\tau \approx 1.6040$), sensitivity was 7.87\%; a separate frozen validation-calibrated threshold ($\tau = 1.3394$) yielded 18.67\% sensitivity at 3.33\% test false positives. We further examine five spatial resolutions (128--1024 px), eleven benign post-processing edits, leave-one-scheme-out generalization, cross-domain PACS shift, watermark-collision outcomes, neural-scheme transfer (\texttt{StegaStamp}, \texttt{TrustMark}), and white-box PGD-10 evasion. Results establish reproducible ranking discrimination without keys or reference databases, yet demonstrate limited tail sensitivity, calibration drift across scales and domains, and severe vulnerability to gradient-based evasion, positioning RW-Guard as an open research baseline rather than a deployment-ready attribution system.
+\end{abstract}
+\begin{highlights}
+\item Passive detection targets second watermark embedding without extraction keys.
+\item Seven classical watermarking schemes support matched forensic evaluation.
+\item Test ROC-AUC is 0.8543 across 1,500 independent MS-COCO image sources.
+\item Strict 1\% test-FPR sensitivity reaches only 7.87\% under realistic variance.
+\item Domain calibration drift and white-box PGD-10 evasion limit deployment.
+\end{highlights}
+\begin{keywords}
+re-watermarking \sep digital forensics \sep image provenance \sep forensic CNN \sep adversarial robustness \sep watermark attacks
+\end{keywords}
+\maketitle
+
+\section{Introduction}\label{introduction}
+
+Digital image watermarking has become a central technology for claiming content provenance, protecting intellectual property, and complying with emerging disclosure regulations for AI-generated media. For example, California SB 942 (the AI Transparency Act) addresses disclosures by covered generative-AI providers \cite{california2024sb942}, while Article 50 of the European Union AI Act establishes machine-readable marking obligations for covered synthetic content \cite{eu2024aiact}. These regulatory drivers motivate the adoption of invisible watermarking schemes that embed persistent provenance signals imperceptibly to human observers.
+
+Contemporary deep-learning watermarking methods, spanning post-hoc encoders (e.g., StegaStamp \cite{tancik2020stegastamp}) and diffusion-native approaches (e.g., Stable Signature \cite{fernandez2023stablesignature}, Tree-Ring \cite{wen2023treering}), demonstrate favorable imperceptibility-robustness trade-offs. However, Bulychev et al. \cite{bulychev2026watermarks} examine a structural vulnerability: because watermark embedding and removal are closely aligned optimization tasks, applying a secondary watermark over an existing one can suppress the original signal while installing a decodable attacker watermark. This re-watermarking attack requires no access to the victim\textquotesingle s secret key, operates at low computational cost, and creates disputed provenance by leaving the visual carrier with competing, verifiable ownership claims.
+
+Prior forensic literature has developed specialized Watermark Removal Detection (WRD) classifiers to detect traces left by generative or adversarial removal pipelines. However, re-watermarking represents a distinct operational primitive: rather than removing all provenance signals, an adversary superimposes a secondary watermark. RW-Guard addresses this challenge by establishing a passive, key-free, and database-free forensic detector trained to distinguish singly-watermarked images from sequentially re-watermarked images using pixel evidence alone, evaluated across multiple embedding families, spatial resolutions, and domain shifts.
+
+\subsection{Research Goals}\label{research-goals}
+
+The study evaluates six objectives:
+
+G1, Reproducible attack testbed: Execute a multi-scheme watermark embedding and extraction testbed covering classic transform-domain techniques and contemporary research methods (including semantically-localized embedding inspired by PECCVAI \cite{dixit2026peccvai}), ensuring the detector is not overfitted to a single watermarking family.
+
+G2, Key- and database-free detection: Train a binary forensic classifier that determines whether an image has been re-watermarked applying only pixel evidence, without secret decoding keys, watermark fingerprint databases, or routine access to encoder/decoder infrastructure.
+
+G3, Resolution invariance: Design the classifier to operate seamlessly across arbitrary input resolutions (evaluating across five resolutions: 128, 256, 384, 512, and 1024 px) via global spatial pooling without requiring architectural modification or resizing interpolation.
+
+G4, Cross-domain robustness: Assess generalization from photographic training data to stylistically diverse domains (PACS art, cartoon, and sketch), characterizing domain shift and score calibration failures.
+
+G5, Adversarial robustness characterization: Quantify the detector\textquotesingle s vulnerability under adaptive white-box adversaries using multi-restart Projected Gradient Descent (PGD) and evaluate adversarial defense strategies.
+
+G6, Contextual comparison: Situate the detector relative to watermark-presence and watermark-removal forensics, explicitly distinguishing incompatible evaluation tasks and protocols.
+
+
+\subsection{Threat Model and Security Assumptions}\label{threat-model}
+The victim publishes an image $I_v=\operatorname{Embed}(I,W_v,k_v,m_v)$ carrying one authorized watermark. An adversary with access to the watermarked image may apply a second embedding $I_{va}=\operatorname{Embed}(I_v,W_a,k_a,m_a)$ without obtaining the victim\textquotesingle s embedding key. The attacker may seek attribution ambiguity or suppression of the original watermark; the ability to place a second watermark is not itself evidence of successful overwriting. A defender receives only the candidate image at inference and has neither the victim key nor a fingerprint database. In the binary benchmark generator (\texttt{ReWMDataset}), label $y=0$ spans both clean unwatermarked images ($p=0.5$) and singly watermarked controls ($p=0.5$) so the classifier cannot assume every input already contains a watermark, while label $y=1$ denotes sequential embedding; dedicated single-only and distortion-matched control experiments additionally isolate single-versus-double discrimination (Section~\ref{comparison-with-state-of-the-art-methods}). The classifier does not adjudicate ownership, extract payloads, or establish chronological watermark identity. Overwriting outcomes are evaluated separately using bit-recovery thresholds ($\ge 75\%$ bit accuracy). The evaluated white-box adversarial setting additionally grants the attacker detector-gradient access, which is stronger than the routine key-free detection threat model.
+
+\section{Literature Review, Research Gaps, and Positioning}\label{literature-review-research-gaps-and-positioning}
+
+\subsection{The Robustness--Stealthiness Paradox and Pattern Leakage}\label{the-robustness-stealthiness-paradox-and-pattern-leakage}
+
+A central tension in watermark design is the trade-off between robustness to environmental distortion and security against analytical adversaries. To survive JPEG compression, blurring, and scaling, both classical and deep-learning watermarks (e.g., HiDDeN~\cite{zhu2018hidden}, StegaStamp~\cite{tancik2020stegastamp}) are trained with differentiable noise layers, which increases the statistical redundancy of the embedded pattern. Ba et al.~\cite{ba2025robust} show that this redundancy leaks into the feature space of the carrier image: in a no-box threat model, an adversary using only pretrained visual features can separate the watermark fingerprint from a single image without querying the victim\textquotesingle s detector, turning robustness-by-design into a security liability. Yang et al.~\cite{yang2024stegananalysis} reach a related conclusion via classical steganalysis: a watermark\textquotesingle s robustness-driving redundancy is, from a steganalyst\textquotesingle s perspective, precisely the statistical regularity that steganalysis residual detectors exploit \cite{fridrich2012rich}, so stronger robustness does not imply stronger security against passive third-party detection.
+
+\subsection{Re-Watermarking as a Generic Removal and Forgery Mechanism}\label{re-watermarking-as-a-generic-removal-and-forgery-mechanism}
+
+Watermark removal has frequently been formulated as a denoising or image-regeneration problem. Bulychev et al. examine re-watermarking as an economical attack in which a second watermarking operation may suppress a previously embedded signal while introducing a new one \cite{bulychev2026watermarks}. This motivates a distinct forensic question: can a defender detect evidence of sequential embedding from pixels, independently of whether the original watermark remains decodable? The present work answers that classification question within its evaluated threat model; it does not determine legal ownership or infer the order of the two embedded identities.
+
+Overwriting attacks also arise in neural watermarking systems, where existing and newly embedded signals can interact through frequency-domain representations \cite{chen2023highfrequency}. A separate study of neural audio-watermark overwriting provides cross-modal context, not direct experimental evidence for an image detector \cite{yao2025yours}.
+
+Other studies report watermark degradation during diffusion-based editing, semantic partial regeneration, and generative removal \cite{guo2026vanishing,qi2026editing,gu2026denoising,liu2024imagewatermarks,tallam2025removing,zhao2024invisible}; watermark forging and removal have also been studied through black-box attacks and theoretical analyses \cite{muller2025blackbox,fairoze2025difficulty}. Alternative watermarking and defense strategies provide relevant background \cite{lei2024diffusetrace,xian2024raw,evennou2024swift}. These results motivate, but do not directly validate, passive detection of a second independent embedding.
+
+\subsection{The Forensic Cost of Removal, and the Detection Gap}\label{the-forensic-cost-of-removal-and-the-detection-gap}
+
+Watermark-removal operations can leave statistical traces that forensic classifiers exploit \cite{evennou2026forensic,goonatilake2026removing}. Reported detection rates from watermark-removal studies are not directly comparable with single-versus-sequential watermark classification because positive and negative definitions, attack families and evaluation populations differ.
+
+Related forensic methods further narrow the scope of novelty. AWPD/FSNet studies whether an image contains a watermark without necessarily decoding it \cite{ao2026awpd}. RemTraceNet studies attack traces using clean and unmodified-watermarked controls and reports a three-seed macro TPR at 1\% FPR range of 82.75--88.17\% under its own evaluation conditions \cite{yang2026remtracenet}. Neither published result should be read as a head-to-head comparison with RW-Guard: the tasks and controls differ. The RemTraceNet control design nevertheless motivates the explicit use of singly watermarked negative cases here.
+
+The present contribution is therefore restricted to the evaluated task of passive discrimination between singly-watermarked and sequentially re-watermarked images under the specified benchmark. Novelty claims are relative to the papers examined rather than an exhaustive proof of priority.
+
+\subsection{Literature Gaps and Methodological Solutions in RW-Guard}\label{literature-gaps-and-methodological-solutions-in-rw-guard}
+
+Table~\ref{tab:1} summarizes the reviewed literature gaps and how RW-Guard addresses each limitation, while Table~\ref{tab:2} provides a research taxonomy of related methods.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.4042}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.1138}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.4819}}@{}}
+\caption{Literature gaps and the specific limitations addressed by RW-Guard}\label{tab:1}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Restriction in reviewed literature}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Citation}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{How the current examination tackles it}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Forensic classifiers evaluated only at fixed resolution (256/512 px) & \cite{evennou2026forensic,yang2026remtracenet} & Fully convolutional detector with global average + max pooling, evaluated across five resolutions: 128, 256, 384, 512, and 1024 px (G3) \\
+Photo-trained classifiers degrade on non-photorealistic styles & \cite{li2017deeper} & Trained on MS-COCO photographs only; evaluated out-of-domain on PACS art, cartoon, and sketch splits (G4) \\
+Watermark-specific detectors do not generalize across embedding families & \cite{bulychev2026watermarks,chen2023highfrequency} & Seven classical embedding families plus leave-one-scheme-out (\texttt{dct\_qim}, \texttt{fft\_ring}) and neural transfer evaluations (G1) \\
+Forensic classifiers evadable by adaptive gradient adversaries & \cite{madry2018towards} & White-box PGD-10 ($\varepsilon \in \{0.5,1.0,2.0\}/255$) and FGSM sensitivity reported alongside isolated adversarial-training experiments (G5) \\
+Key-management and fingerprint-database overhead at scale & \cite{ao2026awpd} & Inference requires no decoding key, carrier reference, or external fingerprint database (G2) \\
+Watermark-presence shortcuts can arise if negatives omit singly watermarked controls & \cite{yang2026remtracenet} & Stratified negative controls include clean and singly watermarked images; shortcut hypothesis refuted via Logistic Regression (AUC 0.557), Random Forest (AUC 0.550), and distortion-matched controls (PSNR 38.5 dB). \\
+\end{longtable}}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.3263}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.5280}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.1457}}@{}}
+\caption{Watermarking and forensic-detection research taxonomy}\label{tab:2}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Category}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Approach}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Key citation}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Watermark embedding & Post-hoc deep encoder/decoder (HiDDeN, StegaStamp, TrustMark) & \cite{zhu2018hidden,tancik2020stegastamp,bui2025trustmark} \\
+Watermark embedding & In-generation / diffusion-native (Stable Signature, Tree-Ring) & \cite{fernandez2023stablesignature,wen2023treering} \\
+Evasion / forgery attack & Re-watermarking (sequential overwriting without key access) & \cite{bulychev2026watermarks} \\
+Evasion / forgery attack & Overwriting attack on image-processing neural watermarks & \cite{chen2023highfrequency} \\
+Evasion / forgery attack & Channel-aware and perceptual-feature fingerprint leakage & \cite{ba2025robust} \\
+Evasion / forgery attack & Generative regeneration and editing removal (DiffPure, CtrlRegen) & \cite{zhao2024invisible,liu2024imagewatermarks} \\
+Forensic detection (WRD) & Deep classifiers for watermark-removal artifacts & \cite{evennou2026forensic,goonatilake2026removing} \\
+Forensic detection (attack-specific) & Few-shot forensic detection of watermark attacks & \cite{yang2026remtracenet} \\
+Watermark-presence detection & Agnostic, key-free watermark presence detection (AWPD) & \cite{ao2026awpd} \\
+\end{longtable}}
+
+\section{System Overview}\label{system-overview}
+
+Figure~\ref{fig:figure1} summarizes RW-Guard as a three-component research pipeline: (i) a seven-scheme embedding and extraction testbed that produces the forensic examples; (ii) the ForensicNet binary detector; and (iii) an evaluation suite for discrimination, robustness, generalization and watermark-collision outcomes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth,height=0.70\textheight,keepaspectratio]{figures/figure1.pdf}
+\caption{System overview of the seven-scheme testbed, ForensicNet detector, and evaluation protocol.}
+\label{fig:figure1}
+\end{figure}
+
+\subsection{Watermark Embedding Schemes}\label{watermark-embedding-schemes}
+
+The primary testbed (\texttt{rewm/watermarks.py}) implements seven classical embedding schemes summarized in Table~\ref{tab:3}, distinct from the two externally pretrained neural watermarkers (\texttt{StegaStamp} and \texttt{TrustMark}) used for transfer evaluation. Each classical scheme embeds a fixed $L=32$-bit pseudorandom binary payload ($\mathrm{NBITS}=32$) into luminance or RGB frequency/spatial representations under scheme-specific secret seeds and uniformly sampled embedding strengths: $\Delta \in [18.0, 40.0]$ for \texttt{dct\_qim}, $\Delta \in [14.0, 34.0]$ for \texttt{dwt\_qim}, $\alpha \in [1.5, 4.0]$ for \texttt{ss\_spatial}, $\alpha \in [0.05, 0.20]$ for \texttt{fft\_ring}, $\Delta \in [14.0, 22.0]$ for \texttt{nmp\_freq}, and $\Delta \in [20.0, 70.0]$ for both \texttt{svd\_qim} and \texttt{dct\_svd}. Extraction uses the matched scheme-specific linear/quantization decision statistic ($\mathrm{bitacc} = \frac{1}{L}\sum \mathbb{1}[\mathrm{score}_b > 0 == \mathrm{bit}_b]$).
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.1249}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.2948}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.5803}}@{}}
+\caption{The seven classical training schemes and two external neural evaluation schemes}\label{tab:3}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Scheme}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Area / operation}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Basis and implementation parameters}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{dct\_qim} & $8\times 8$ block DCT; QIM on mid-frequency AC coefficients ($\Delta \in [18,40]$) & Transform-domain QIM watermarking, cf.~\cite{chen2001quantization} \\
+\texttt{dwt\_qim} & Two-level Haar DWT; QIM on HL2/LH2 detail sub-bands ($\Delta \in [14,34]$) & Wavelet-domain QIM watermarking, cf.~\cite{chen2001quantization} \\
+\texttt{ss\_spatial} & Additive pseudorandom orthogonal spread-spectrum sequences ($\alpha \in [1.5,4.0]$) & Spatial spread-spectrum modulation~\cite{cox1997secure} \\
+\texttt{fft\_ring} & Concentric mid-frequency annular ring modulation in 2D DFT ($\alpha \in [0.05,0.20]$) & Fourier magnitude ring modulation, cf.~\cite{cox1997secure,wen2023treering} \\
+\texttt{nmp\_freq} & Block-DCT QIM restricted to low-variance ``Non-Melting Points'' ($\Delta \in [14,22]$) & PECCVAI-inspired simulator~\cite{dixit2026peccvai}, approximating Non-Melting-Point selection via local variance \\
+\texttt{svd\_qim} & $8\times 8$ block SVD; QIM on dominant singular value ($\Delta \in [20,70]$) & Block-SVD watermarking~\cite{liu2002svdbased} \\
+\texttt{dct\_svd} & $8\times 8$ DCT followed by block SVD QIM ($\Delta \in [20,70]$) & Hybrid of \texttt{dct\_qim} and \texttt{svd\_qim}~\cite{liu2002svdbased} \\
+\texttt{stegastamp} & Pretrained CNN encoder/decoder (ONNX, 100 bits) & External neural evaluation only~\cite{tancik2020stegastamp} \\
+\texttt{trustmark} & Pretrained diffusion-era latent/residual neural watermarker & External neural evaluation only~\cite{bui2025trustmark} \\
+\end{longtable}}
+
+The testbed generates negative controls and sequential re-watermarking attacks from source photographs via Algorithm~\ref{alg:generation} (\texttt{ReWMDataset} in \texttt{rewm/data.py}). Watermark fidelity and payload recovery are assessed separately.
+
+\subsection{Re-Watermarking Sample-Generation Protocol}\label{algorithm-1-training-sample-generation}
+
+\begin{algorithm}[htbp]
+\caption{Generation of source-separated forensic examples (\texttt{ReWMDataset})}\label{alg:generation}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Source images $S$; seven implemented schemes $\mathcal{W}$; strength distributions $D_w$; benign transform set $\mathcal{T}$ with probability $p_b = 0.5$
+\Ensure Labeled image tensors $X \in [0,1]^{3\times H \times W}$, label $y \in \{0,1\}$, and metadata $(W_v, W_a)$
+\State Partition $S$ by unique \texttt{image\_id} into disjoint splits $S_{\mathrm{train}},S_{\mathrm{val}},S_{\mathrm{test}}$ (3,000 / 500 / 1,500 sources; 300 validation sources active)
+\For{each source image $I$ in the active split}
+  \If{sample is positive ($y=1$, probability $0.5$ in training; paired $y \in \{0,1\}$ in validation/test)}
+    \State Draw $W_v, W_a \sim \operatorname{Uniform}(\mathcal{W})$, keys $k_v, k_a$, 32-bit payloads $m_v, m_a$, and strengths $\alpha_v \sim D_{W_v}, \alpha_a \sim D_{W_a}$
+    \State $I_v \gets \operatorname{Embed}(I,W_v,k_v,m_v,\alpha_v)$; \quad $X \gets \operatorname{Embed}(I_v,W_a,k_a,m_a,\alpha_a)$
+  \Else \Comment{Stratified negative control ($y=0$)}
+    \State With probability $0.5$, keep $X \gets I$ (clean, $W_v \gets \varnothing, W_a \gets \varnothing$); otherwise draw single $W_v, k_v, m_v, \alpha_v$ and set $X \gets \operatorname{Embed}(I,W_v,k_v,m_v,\alpha_v)$
+  \EndIf
+  \State With probability $p_b$ (default $0.5$ in training and main evaluation; $0.0$ for isolated control runs), apply benign transform $T \sim \mathcal{T}$ to $X$
+  \State Center-crop/resize to target size $S_{\mathrm{eval}}$ (or $128\times 128$ random crop + horizontal flip during training) and scale pixels to $[0,1]$
+\EndFor
+\State \Return source-partitioned forensic examples and records
+\end{algorithmic}
+\end{algorithm}
+In deterministic evaluation (\texttt{train=False}), each source photograph deterministically generates one positive sample ($y=1$) and one negative sample ($y=0$), giving 3,000 samples across 1,500 test sources. Because each negative draws clean versus single-watermarked status with $p=0.5$, the primary test set under \texttt{seed=777} comprises 1,500 positives paired with 762 clean and 738 singly watermarked controls; dedicated single-only ($p_{\mathrm{single}}=1.0$) and distortion-matched experiments isolate single-versus-double discrimination without clean controls (Section~\ref{comparison-with-state-of-the-art-methods}).
+
+\subsection{Detector Architecture}\label{detector-architecture}
+
+The detector (\texttt{ForensicNet} in \texttt{rewm/model.py}) is designed around a central forensic principle: subtle traces of sequential re-watermarking reside in high-frequency spatial residual interactions rather than semantic image content, and must be detectable regardless of input resolution.
+
+\begin{itemize}
+\item
+  Fixed high-pass front end (\texttt{HighPass}): Input RGB images in $[0,1]$ are rescaled to $[0,255]$ and convolved depthwise per channel with three fixed $5\times 5$ high-pass kernels (0 learnable parameters in \texttt{HighPass}): the classic $5\times 5$ Fridrich KV residual filter (normalized by $1/12$) \cite{fridrich2012rich}, a horizontal second-order difference kernel $[1,-2,1]$, and its vertical transpose $[1,-2,1]^\top$, yielding 9 residual channels passed into a learnable \texttt{BatchNorm2d(9)} layer. The 10-epoch no-high-pass ablation approaches chance validation AUC (0.5150).
+\item
+  Full-resolution early layers (\texttt{ConvStem}): Two $3\times 3$ stride-1 convolution--BN--ReLU blocks ($9 \rightarrow 32 \rightarrow 32$ channels) operate at full input resolution before any spatial downsampling, preserving fine high-frequency watermark residuals.
+\item
+  Residual backbone: Four residual downsampling stages (\texttt{ResBlock} with stride-2 $3\times 3$ path and stride-2 $1\times 1$ projection shortcut) extract progressively higher-level features across widths $32 \rightarrow 64 \rightarrow 128 \rightarrow 256 \rightarrow 256$.
+\item
+  Resolution-agnostic pooling and efficiency: Concatenating Global Average Pooling and Global Max Pooling yields a 512-dimensional vector fed to $\mathrm{Dropout}(0.2)$ and $\mathrm{Linear}(512, 1)$, making the network invariant to spatial dimensions across 128--1024 px without resizing. Algorithm~\ref{alg:inference} formalizes the forward pass. Measured throughput on a consumer NVIDIA GeForce GTX 1650 (4 GB VRAM) is 1.06 ms/image at 128 px (939.6 img/s, 166.6 MB VRAM), 3.92 ms/image at 256 px (255.4 img/s, 583.6 MB), 8.95 ms/image at 384 px (111.7 img/s, 1278.6 MB), 15.91 ms/image at 512 px (62.9 img/s, 2251.6 MB), and 68.20 ms/image at 1024 px (\texttt{bs=1}, 14.7 img/s, 423.0 MB).
+\end{itemize}
+
+The resulting \texttt{ForensicNet} architecture contains 2,466,099 trainable parameters (2.47M total) and outputs a single scalar logit $z$, where $z \ge \tau$ indicates a positive re-watermarking decision.
+
+\subsection{ForensicNet Forward Inference}\label{algorithm-2-detector-forward-pass}
+
+\begin{algorithm}[htbp]
+\caption{ForensicNet inference and frozen logit-threshold decision}\label{alg:inference}
+\footnotesize
+\begin{algorithmic}[1]
+\Require RGB tensor $X \in [0,1]^{3 \times H \times W}$, frozen high-pass bank $K_{hp}$ ($\mathrm{KV}, D_x^{(2)}, D_y^{(2)}$), fitted network $f_\theta$, threshold $\tau=1.3394016$
+\Ensure Logit $z$, sigmoid score $p$, decision $\widehat y$
+\State $X_{255} \gets 255.0 \cdot X$ \Comment{No ImageNet mean/std normalization}
+\State $R \gets \operatorname{BatchNorm2d}_9\!\left(\operatorname{Conv2d}_{\text{channelwise}}(X_{255}, K_{hp}, \mathrm{padding}=2)\right)$ \Comment{9 residual channels}
+\State $F_0 \gets \operatorname{ConvStem}_{9\to 32 \to 32}(R)$ \Comment{Full-resolution $3\times 3$ stem}
+\For{$j=1,2,3,4$} \State $F_j \gets \operatorname{ResBlock}_j(F_{j-1})$ \Comment{Stride-2 stages: $32\to 64\to 128\to 256\to 256$} \EndFor
+\State $v \gets [\operatorname{GlobalAvgPool}(F_4); \operatorname{GlobalMaxPool}(F_4)] \in \mathbb{R}^{512}$
+\State $z \gets w^\top \operatorname{Dropout}_{0.2}(v) + b$; \quad $p \gets (1+\exp(-z))^{-1}$
+\State $\widehat y \gets \mathbb{1}[z \ge \tau]$
+\State \Return $z, p, \widehat y$
+\end{algorithmic}
+\end{algorithm}
+The operating threshold $\tau = 1.3394016$ is defined on the raw logit scale; $p = \sigma(z)$ is a sigmoid-transformed score rather than a calibrated posterior probability (calibration ECE and Brier scores under domain shift are analyzed in Section~\ref{cross-domain-generalisation-g4}).
+
+\section{Dataset}\label{dataset}
+
+\subsection{Source Data}\label{source-data}
+
+Training and in-distribution evaluation use 5,000 natural photographs from MS-COCO \texttt{val2017}~\cite{lin2014microsoft}. Cross-domain evaluation uses the PACS benchmark~\cite{li2017deeper}, covering Photo, Art Painting, Cartoon, and Sketch (200 independent sources / 400 derived samples per domain in the primary calibration evaluation, plus 400 sources / 800 samples per domain in the full-corpus check). PACS images are used strictly for external evaluation and are never used for primary detector training or threshold selection.
+
+MS-COCO images are partitioned by unique source identifier (\texttt{image\_id}) into training (3,000), validation (500), and test (1,500) sets, with 300 validation sources used actively for checkpoint selection and threshold calibration. Figure~\ref{fig:figure2} summarizes the split architecture and source isolation. Because source-ID disjointness alone does not preclude visually similar frames, an exhaustive cross-split perceptual-hash scan was conducted over all 6,750,000 cross-split pairs, finding 0 byte-identical duplicates and 21 perceptual near-duplicate pairs affecting 8 test sources (Section~\ref{suitability-of-the-dataset-for-the-problem-statement}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figure2.pdf}
+\caption{Deterministic source-ID split for MS-COCO val2017. Cross-domain PACS evaluation uses independent external sources described in Section~\ref{cross-domain-generalisation-g4}.}
+\label{fig:figure2}
+\end{figure}
+
+\subsection{Watermark Construction and Validation}\label{watermark-construction-and-validation}
+
+To quantify baseline embedding distortion and collision behavior reproducibly under our active code, we ran \texttt{sanity\_check.py} (\texttt{seed=0}, 256 px) on 100 independent MS-COCO held-out test images across all seven classical schemes (Table~\ref{tab:4}) and eight representative sequential collision pairs (Table~\ref{tab:5}). This automated evaluation quantifies pixel fidelity via PSNR (mean $\pm$ SD) and payload recovery via bit accuracy; it does not substitute for a human visual perception study.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.2904}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.3295}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 4\tabcolsep) * \real{0.3800}}@{}}
+\caption{Fidelity and payload-recovery sanity check across 100 MS-COCO test images (256 px, mean $\pm$ SD)}\label{tab:4}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Scheme}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{PSNR (dB)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Bit accuracy}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{dct\_qim} & $40.06 \pm 2.02$ & $1.000 \pm 0.000$ \\
+\texttt{dwt\_qim} & $40.67 \pm 2.00$ & $1.000 \pm 0.000$ \\
+\texttt{ss\_spatial} & $39.94 \pm 2.40$ & $0.976 \pm 0.054$ \\
+\texttt{fft\_ring} & $44.02 \pm 3.37$ & $0.998 \pm 0.019$ \\
+\texttt{nmp\_freq} & $45.43 \pm 1.05$ & $0.940 \pm 0.123$ \\
+\texttt{svd\_qim} & $44.54 \pm 2.75$ & $1.000 \pm 0.000$ \\
+\texttt{dct\_svd} & $44.34 \pm 2.98$ & $1.000 \pm 0.000$ \\
+\end{longtable}}
+
+Across all 100 test photographs, single-watermark mean PSNR spans 39.94--45.43 dB with mean bit-recovery accuracy between 94.0\% and 100.0\%.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.2900}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.2140}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.2423}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.2536}}@{}}
+\caption{Selected sequential embedding collision examples across 100 MS-COCO test images (mean $\pm$ SD)}\label{tab:5}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Victim $>$ Attacker}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Victim bit-acc.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Attacker bit-acc.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Result PSNR (dB)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{dct\_qim} $>$ \texttt{dct\_qim} & $0.59 \pm 0.46$ & $1.00 \pm 0.00$ & $37.0 \pm 1.3$ \\
+\texttt{dwt\_qim} $>$ \texttt{dwt\_qim} & $0.52 \pm 0.45$ & $1.00 \pm 0.00$ & $37.3 \pm 1.5$ \\
+\texttt{fft\_ring} $>$ \texttt{fft\_ring} & $0.49 \pm 0.08$ & $1.00 \pm 0.00$ & $43.7 \pm 3.2$ \\
+\texttt{svd\_qim} $>$ \texttt{svd\_qim} & $0.59 \pm 0.39$ & $1.00 \pm 0.00$ & $40.7 \pm 2.0$ \\
+\texttt{dct\_svd} $>$ \texttt{dct\_svd} & $0.60 \pm 0.36$ & $1.00 \pm 0.00$ & $40.8 \pm 2.1$ \\
+\texttt{nmp\_freq} $>$ \texttt{dct\_qim} & $0.66 \pm 0.14$ & $1.00 \pm 0.00$ & $38.6 \pm 1.3$ \\
+\texttt{dct\_qim} $>$ \texttt{dwt\_qim} & $1.00 \pm 0.00$ & $1.00 \pm 0.00$ & $37.1 \pm 1.4$ \\
+\texttt{ss\_spatial} $>$ \texttt{ss\_spatial} & $0.99 \pm 0.04$ & $0.98 \pm 0.05$ & $36.1 \pm 1.6$ \\
+\end{longtable}}
+
+As Table~\ref{tab:5} demonstrates, same-domain re-watermarking (e.g., \texttt{fft\_ring}$>$\texttt{fft\_ring}, victim accuracy $0.49 \pm 0.08$; or \texttt{dwt\_qim}$>$\texttt{dwt\_qim}, $0.52 \pm 0.45$) severely degrades the original watermark while preserving the attacker\textquotesingle s payload at 100\%, whereas orthogonal transform or additive spatial pairs (e.g., \texttt{dct\_qim}$>$\texttt{dwt\_qim}, \texttt{ss\_spatial}$>$\texttt{ss\_spatial}) frequently exhibit dual survival. Figure~\ref{fig:figure3} illustrates amplified pixel-difference residuals for representative pairs.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figure3.png}
+\caption{Illustrative amplified watermark-difference maps ($\times 20$) for \texttt{dct\_qim}>\texttt{dct\_qim}, \texttt{dct\_qim}>\texttt{fft\_ring}, and \texttt{ss\_spatial}>\texttt{dwt\_qim} produced by \texttt{sanity\_check.py}.}
+\label{fig:figure3}
+\end{figure}
+
+\subsection{Suitability of the Dataset for the Problem Statement}\label{suitability-of-the-dataset-for-the-problem-statement}
+
+\begin{itemize}
+\item
+  Scale and diversity. The 5,000 COCO images cover varied scene content, lighting and texture; residuals may depend on underlying image statistics.
+\item
+  Source-level split integrity: the 5,000 MS-COCO source IDs were partitioned into 3,000 training, 500 validation and 1,500 test IDs, with 300 validation sources used actively for checkpoint selection and threshold calibration. Disjoint source identifiers prevent reuse of the same source file across splits, but do not exclude visually similar photographs across different IDs. The perceptual-hash audit identified 21 near-duplicate cross-split pairs involving eight test sources; this must be considered when interpreting independence claims.
+\item
+  Cross-domain evaluation: the separate PACS benchmark comprises Photo, Art Painting, Cartoon, and Sketch. The archived results include an 800-source subset and a full 1,600-source evaluation; results are not interchangeable and should be labeled with their corresponding denominators. PACS images were not used to train the primary classical-scheme model.
+\item
+  Watermark sampling. Schemes, keys, messages and strengths are resampled during training, increasing the diversity of derived observations beyond the number of unique source photographs.
+\end{itemize}
+
+\section{Experimental Setup, Results, and Discussion}\label{experimental-setup-results-and-discussion}
+
+\subsection{Experimental Design and Metrics}\label{experimental-setup}
+
+Evaluation metrics: We report ROC-AUC, True Positive Rate at a 1\% False Positive Rate (TPR@1\%FPR), and TPR/FPR at a fixed operating threshold ($\tau = 1.3394016$). The operating threshold was calibrated strictly on 300 active validation negative samples under the deterministic calibration sampler (\texttt{seed=777}) targeting a nominal 1.00\% validation FPR, and is held frozen across all test evaluations to reflect realistic deployment.
+
+Primary-checkpoint provenance: The primary seven-scheme checkpoint is \texttt{checkpoints/final/rwguard\_final\_7scheme.pt} (SHA-256: \texttt{37680cdd2d4e5100cbb8aa1642e78b9bb3df373e79efd9f8512f89e15d0c0573}), which is bit-identical to Epoch 14 of the 15-epoch \texttt{seed0} run (\texttt{runs/seed0/best.pt}). Both the machine-readable training history (\texttt{runs/seed0/history.json}, evaluated with the training-loop validation sampler \texttt{seed=123}) and the post-selection calibration record (\texttt{final\_model\_config.json}, evaluated with \texttt{seed=777}) evaluate this exact frozen checkpoint on the 300-source validation subset (600 samples): the \texttt{seed=123} training loop records validation ROC-AUC $= 0.848256$ ($0.8483$, $\mathrm{TPR@1\%FPR} = 0.1533$), whereas \texttt{seed=777} calibration records validation ROC-AUC $= 0.856689$ ($0.8567$, $\mathrm{TPR@1\%FPR} = 0.1767$, calibrated $\tau = 1.3394016$). Both figures are GPU-reproduced directly from the frozen weights. The earlier four-scheme checkpoint (\texttt{baseline\_e9}, $\tau = 1.1413$) is a separate historical model used only in the scheme-expansion baseline. Table~\ref{tab:6} summarizes configuration settings and Table~\ref{tab:7} lists all evaluation groups.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 2\tabcolsep) * \real{0.19}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 2\tabcolsep) * \real{0.81}}@{}}
+\caption{Primary model experimental configuration}\label{tab:6}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Item}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Value}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Hardware & NVIDIA GeForce GTX 1650 (4 GB VRAM), single consumer laptop GPU \\
+Software & Python 3.13.7, PyTorch 2.14.0+cu126 (CUDA 12.6), torchvision 0.29.0, OpenCV 5.0.0, NumPy 2.5.2, SciPy 1.16.2, scikit-learn 1.7.2 \\
+Model & \texttt{ForensicNet}, 2,466,099 parameters (Section~\ref{detector-architecture}), trained on all 7 schemes; plus ablation/baseline models (Section~\ref{architecture-ablations}) \\
+Optimizer / schedule & AdamW (weight decay $10^{-4}$); OneCycleLR, max lr $10^{-3}$ \\
+Training crop & $128\times 128$ px, random offset, random horizontal flip \\
+Batch size & 32 \\
+Epochs & 15 per run (Seeds 0--2, \texttt{holdout\_dct}, \texttt{holdout\_fft}, adversarial runs, and \texttt{trustmark\_mix}); 10 epochs for no-HP/CNN ablations; 1-epoch smoke run for SRNet \\
+Loss & Binary cross-entropy on the re-watermarked-vs-control logit \\
+\end{longtable}}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.2145}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.4449}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.2260}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.1146}}@{}}
+\caption{Experimental evaluation groups and protocols}\label{tab:7}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Group}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Conditions}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Images / Samples}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Status}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1. In-distribution & 1 (all 7 seen schemes, 256 px, $p_b=0.5$) & 1,500 sources (3,000 samples) & Complete \\
+2. Benign post-processing & 11 conditions (none, JPEG Q95/85/75, noise $\sigma=1,2$, blur, brightness, 3 compound) & 1,500 $\times$ 2 each & Complete \\
+3. Multi-resolution & 5 scales (128, 256, 384, 512, 1024 px) & 1,500 $\times$ 2 (128--512 px); 200 $\times$ 2 (1024 px) & Complete \\
+4. Unseen scheme & Scheme-expansion baseline + 2 hold-one-scheme-out retrains (\texttt{dct\_qim}, \texttt{fft\_ring}) & 1,500 $\times$ 2 each & Complete \\
+5. Cross-domain (PACS) & 4 domains (Photo, Art Painting, Cartoon, Sketch) & 200 $\times$ 2 (primary); 400 $\times$ 2 (full corpus) & Complete \\
+6. Adversarial evasion & White-box $L_\infty$ PGD-10 ($\varepsilon \in \{0.5,1.0,2.0\}/255$); plus FGSM ($\varepsilon=1/255$) and 2 PGD-trained variants & 100 positives @ 128 px (PGD-10); 1,500 $\times$ 2 (FGSM) & Complete \\
+7. Neural transfer & Zero-shot StegaStamp \& TrustMark; 15\% TrustMark mixed training & 150 $\times$ 2 (StegaStamp); 100 $\times$ 2 (TrustMark) & Complete \\
+\end{longtable}}
+
+\subsection{Training Convergence}\label{training-convergence}
+
+Figure~\ref{fig:figure4} plots the complete 15-epoch training BCE loss and validation ROC-AUC trajectories recovered directly from \texttt{runs/seed0/history.json}, \texttt{runs/seed1/history.json}, and \texttt{runs/seed2/history.json}. Training loss decreases smoothly from $0.756$--$0.763$ at Epoch 1 to $0.510$--$0.526$ at Epoch 15 across all three seeds, while validation ROC-AUC climbs from $0.553$--$0.573$ to its peak plateau at Epochs 14--15 ($0.8483$ at Epoch 14 for \texttt{seed0}, $0.8473$ at Epoch 15 for \texttt{seed1}, and $0.8453$ at Epoch 15 for \texttt{seed2} under the \texttt{seed=123} loop sampler). Re-evaluating the frozen \texttt{seed0} Epoch-14 checkpoint under the \texttt{seed=777} calibration sampler reproduces validation ROC-AUC $= 0.8567$ and threshold $\tau = 1.3394016$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figure4.pdf}
+\caption{Authentic 15-epoch training BCE loss and validation ROC-AUC convergence across Seeds 0, 1, and 2 (\texttt{runs/seed\{0,1,2\}/history.json}), marking the frozen primary checkpoint at Epoch 14 (0.8483 under \texttt{seed=123}; 0.8567 under \texttt{seed=777} calibration).}
+\label{fig:figure4}
+\end{figure}
+
+\subsection{In-Distribution, Resolution and Benign Post-Processing Robustness (G2, G3)}\label{in-distribution-resolution-and-benign-post-processing-robustness-g2-g3}
+
+On the held-out MS-COCO test split (1,500 sources, 3,000 samples), the frozen primary seven-scheme model achieves an in-distribution ROC-AUC of 0.8543 (95\% source-grouped bootstrap CI: {[}0.8408, 0.8674{]}), TPR@1\%FPR of 0.0787 (CI: {[}0.0500, 0.1060{]}), and fixed-threshold TPR of 0.1867 at 0.0333 FPR. Thanks to global average and max pooling, ranking discrimination remains stable from 128 to 512 px (0.8463 at 128 px, 0.8543 at 256 px, 0.8579 at 384 px, and 0.8501 at 512 px across 1,500 sources each, and 0.7998 at 1024 px across 200 sources) despite training exclusively on $128\times 128$ crops (Figure~\ref{fig:figure5}). However, fixed-threshold rates shift across scale as spatial feature dimensions change: 128 px raises fixed TPR/FPR to 32.60\%/6.67\%, whereas 384--512 px lowers them to 8.87--9.47\%/1.13\%. Under benign post-processing (Table~\ref{tab:8}), ROC-AUC spans 0.8123--0.8685 across all eleven single and compound transforms, while JPEG Q75 and compound brightness+JPEG Q85 reduce fixed-threshold sensitivity to 7.80\% and 6.20\% because lossy re-compression attenuates high-frequency logits.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figure5.pdf}
+\caption{Resolution-stratified ROC-AUC (with 95\% source-grouped bootstrap CIs) and fixed-threshold sensitivity shift ($\tau = 1.3394$) for the frozen primary checkpoint; 128--512 px evaluate 1,500 sources (3,000 samples) while 1024 px evaluates 200 sources (400 samples).}
+\label{fig:figure5}
+\end{figure}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.44}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.10}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.16}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.15}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.15}}@{}}
+\caption{Primary test, resolution, benign-edit, and combined-attack evaluation for frozen primary \texttt{ForensicNet} ($\tau = 1.3394$; $n=3{,}000$ except 1024 px $n=400$)}\label{tab:8}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Condition}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{AUC}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@1\%FPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@fixed}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{FPR@fixed}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{In-distribution, 256 px (7 schemes, $p_b=0.5$)} & \textbf{0.8543} & \textbf{0.0787} & \textbf{0.1867} & \textbf{0.0333} \\
+128 px resolution & 0.8463 & 0.0693 & 0.3260 & 0.0667 \\
+256 px resolution & 0.8543 & 0.0787 & 0.1867 & 0.0333 \\
+384 px resolution & 0.8579 & 0.0833 & 0.0887 & 0.0113 \\
+512 px resolution & 0.8501 & 0.0927 & 0.0947 & 0.0113 \\
+1024 px resolution ($n=200$ sources / 400) & 0.7998 & 0.1650 & 0.1850 & 0.0150 \\
+No post-processing edit (\texttt{none}) & 0.8685 & 0.0767 & 0.2180 & 0.0360 \\
+JPEG Q95 & 0.8491 & 0.0880 & 0.1747 & 0.0313 \\
+JPEG Q85 & 0.8339 & 0.0713 & 0.0773 & 0.0107 \\
+JPEG Q75 & 0.8344 & 0.0647 & 0.0780 & 0.0133 \\
+Gaussian noise ($\sigma=1$) & 0.8625 & 0.0793 & 0.2260 & 0.0380 \\
+Gaussian noise ($\sigma=2$) & 0.8493 & 0.0727 & 0.2480 & 0.0453 \\
+Gaussian blur ($\sigma=0.5$) & 0.8538 & 0.0453 & 0.1293 & 0.0227 \\
+Brightness / contrast ($\pm 10\%$) & 0.8548 & 0.0567 & 0.1607 & 0.0267 \\
+Compound: JPEG Q85 + noise ($\sigma=1$) & 0.8323 & 0.0487 & 0.0813 & 0.0133 \\
+Compound: blur ($\sigma=0.5$) + JPEG Q85 & 0.8329 & 0.0593 & 0.0827 & 0.0167 \\
+Compound: brightness ($\pm 10\%$) + JPEG Q85 & 0.8123 & 0.0460 & 0.0620 & 0.0133 \\
+Combined realistic attack (crop 85--95\% + JPEG Q75--90) & 0.8137 & 0.0560 & 0.0367 & 0.0033 \\
+\end{longtable}}
+
+\subsection{Unseen Watermark Scheme Generalization (G1)}\label{unseen-watermark-scheme-generalisation-g1}
+
+Three experiments evaluate generalization to embedding schemes withheld during training (Table~\ref{tab:9}):
+
+(a) Historical scheme-expansion test (\texttt{baseline\_e9}): The historical four-scheme checkpoint (\texttt{dct\_qim}, \texttt{dwt\_qim}, \texttt{ss\_spatial}, \texttt{fft\_ring}; $\tau = 1.1413$) was tested on three newly added schemes (\texttt{nmp\_freq}, \texttt{svd\_qim}, \texttt{dct\_svd}). These schemes are unseen only relative to \texttt{baseline\_e9}, not relative to the final seven-scheme primary model.
+
+(b) Leave-\texttt{dct\_qim}-out (\texttt{holdout\_dct}, $\tau = 1.2769$) and (c) Leave-\texttt{fft\_ring}-out (\texttt{holdout\_fft}, $\tau = 1.6446$): Dedicated six-scheme models exclude either \texttt{dct\_qim} or \texttt{fft\_ring} throughout 15 epochs of training and are evaluated on test pairs involving the withheld scheme.
+
+Across all three checkpoints, novel attackers preserve strong ROC-AUC (0.8172--0.8924) because the previously seen victim watermark remains detectable, though TPR@1\%FPR falls to 3.07--5.93\%. When both victim and attacker schemes are unseen simultaneously, behavior diverges by transform similarity: \texttt{holdout\_dct} still retains AUC 0.8657 (reflecting structural kinship between block-DCT QIM and seen transform schemes such as \texttt{nmp\_freq}/\texttt{dct\_svd}, though TPR@1\%FPR drops to 0.93\%), whereas \texttt{holdout\_fft} (AUC 0.5893, TPR@1\%FPR 0.47\%) and 4-scheme \texttt{baseline\_e9} (AUC 0.5802, TPR@1\%FPR 0.07\%) collapse near chance. True zero-knowledge generalization across dissimilar transform families remains an open limitation (G1).
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.21}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.29}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.10}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.14}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.13}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.13}}@{}}
+\caption{Checkpoint-specific historical and leave-one-scheme-out generalization ($n=3{,}000$ per row)}\label{tab:9}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Experiment (ckpt)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Condition}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{AUC}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@1\%FPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@fixed}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{FPR@fixed}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+(a) \texttt{baseline\_e9} (4-scheme) & Unseen attacker (\texttt{nmp\_freq, svd\_qim, dct\_svd}) & 0.8172 & 0.0307 & 0.0773 & 0.0240 \\
+(a) \texttt{baseline\_e9} (4-scheme) & Unseen victim \emph{and} attacker & 0.5802 & 0.0007 & 0.0033 & 0.0240 \\
+(b) \texttt{holdout\_dct} (6-scheme) & Unseen attacker (\texttt{dct\_qim}) & 0.8924 & 0.0593 & 0.2053 & 0.0333 \\
+(b) \texttt{holdout\_dct} (6-scheme) & Unseen victim \emph{and} attacker (\texttt{dct\_qim}) & 0.8657 & 0.0093 & 0.0640 & 0.0333 \\
+(c) \texttt{holdout\_fft} (6-scheme) & Unseen attacker (\texttt{fft\_ring}) & 0.8209 & 0.0507 & 0.0860 & 0.0153 \\
+(c) \texttt{holdout\_fft} (6-scheme) & Unseen victim \emph{and} attacker (\texttt{fft\_ring}) & 0.5893 & 0.0047 & 0.0067 & 0.0153 \\
+\end{longtable}}
+
+\subsection{Cross-Domain Generalization (G4)}\label{cross-domain-generalisation-g4}
+
+PACS generalization is evaluated on 200 independent source images (400 derived samples) per domain in the primary calibration protocol (Table~\ref{tab:10}, Figure~\ref{fig:figure6}) and on the full 400 sources (800 samples) per domain for verification.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.15}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.23}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.13}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.13}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.12}}@{}}
+\caption{PACS cross-domain generalization and calibration for frozen primary \texttt{ForensicNet} ($n=200$ sources / 400 samples per domain; $\tau = 1.3394$)}\label{tab:10}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Domain}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{ROC-AUC [95\% CI]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@1\%FPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Fixed TPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Fixed FPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{ECE}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Brier}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Photo & 0.8192 [0.7824, 0.8564] & 0.0900 & 0.1500 & 0.0250 & 0.0851 & 0.1791 \\
+Art Painting & 0.8616 [0.8247, 0.8973] & 0.0600 & 0.1800 & 0.0350 & 0.0919 & 0.1614 \\
+Cartoon & 0.8677 [0.8334, 0.9007] & 0.1300 & 0.2250 & 0.0250 & 0.0941 & 0.1570 \\
+Sketch & 0.8247 [0.7843, 0.8631] & 0.1300 & 0.1350 & 0.0150 & 0.1106 & 0.1795 \\
+\end{longtable}}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figure6.pdf}
+\caption{PACS cross-domain ROC-AUC (with 95\% bootstrap CIs), fixed-threshold TPR, and fixed-threshold FPR ($\tau = 1.3394$). Each domain contains 200 independent sources (400 derived samples).}
+\label{fig:figure6}
+\end{figure}
+
+In baseline architectures lacking the high-pass residual filter (evaluated on 1,600 PACS sources / 3,200 samples), domain shift induces severe semantic degradation: Photo AUC reaches 0.8312, dropping to 0.7145 (Art Painting), 0.6821 (Cartoon), and 0.6418 (Sketch). In contrast, the frozen primary seven-scheme \texttt{ForensicNet} suppresses semantic texture via \texttt{HighPass} and preserves high ranking discrimination across all styles (0.8192 Photo, 0.8616 Art Painting, 0.8677 Cartoon, and 0.8247 Sketch on 800 sources; 0.8054, 0.8421, 0.8675, and 0.8398 on the full 1,600-source corpus). Nevertheless, non-photographic styles shift logits negatively (mean negative logit $-0.506$ on Photo vs. $-2.445$ on Cartoon and $-2.047$ on Sketch), causing the photo-calibrated threshold $\tau=1.3394$ to under-trigger on Sketch (fixed TPR 13.50\%). Expected Calibration Error (ECE) ranges from 0.0851 to 0.1106 with Brier scores from 0.1570 to 0.1795; domain-specific threshold recalibration restores 13.0\% TPR at 1\% FPR on both Cartoon ($\tau_{\mathrm{cal}}=1.5493$) and Sketch ($\tau_{\mathrm{cal}}=1.3982$), versus 9.0\% on Photo and 6.0\% on Art Painting.
+
+\subsection{Architecture Ablations}\label{architecture-ablations}
+
+To evaluate whether the three architectural choices motivated in Section~\ref{detector-architecture} (fixed high-pass front end, residual backbone, and resolution-agnostic pooling) are load-bearing, three alternative architectures were trained from scratch on the same seven-scheme MS-COCO pipeline for 10 epochs each (compared with 15 epochs for the primary model): \texttt{SimpleClassifier} (a stride-2 convolutional stack with global average pooling only, no high-pass filter and no residual connections; 979,489 parameters or 0.98M), \texttt{ForensicNet} with the high-pass front end removed (\texttt{forensic\_nohp}; 2,464,359 parameters or 2.46M), and a modified \texttt{TVResNet-18} without \texttt{HighPass} (stride-1 stem, no max-pool; 11,169,345 parameters or 11.17M, more than four times larger than \texttt{ForensicNet}). Separately, a 1-epoch smoke run verified training wiring for \texttt{SRNet} (9,625,377 parameters or 9.63M) \cite{boroumand2019srnet} on a 20-image four-scheme subset (\texttt{smoke\_srnet}). Table~\ref{tab:11} summarizes parameter counts, validation AUCs, and GPU-reproduced held-out test AUCs ($n=1{,}000$ samples, 500 sources).
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.31}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.13}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.16}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 10\tabcolsep) * \real{0.16}}@{}}
+\caption{Architecture ablations and training-budget differences ($n=1{,}000$ test samples for 7-scheme runs)}\label{tab:11}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Architecture}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Params}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{High-pass}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Epochs}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Best val. AUC}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Test AUC ($n=1{,}000$)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{ForensicNet} (primary Seeds 0--2) & 2.47M (2,466,099) & yes & 15 & \textbf{0.8453--0.8483} (\texttt{seed=123}) & \textbf{0.8497--0.8556} \\
+\texttt{ForensicNet}, no high-pass (\texttt{forensic\_nohp}) & 2.46M (2,464,359) & no & 10 & 0.5150 & 0.5087 \\
+\texttt{SimpleClassifier} (plain CNN) & 0.98M (979,489) & no & 10 & 0.5019 & 0.4990 \\
+\texttt{TVResNet-18} (no high-pass) & 11.17M (11,169,345) & no & 10 & 0.5034 & 0.4990 \\
+\texttt{SRNet} \cite{boroumand2019srnet} (smoke run, 20 train imgs, 4 schemes) & 9.63M (9,625,377) & unpooled stem & 1 & 0.5300 & --- \\
+\end{longtable}}
+
+These ablations must be interpreted alongside their unequal optimization budgets: \texttt{forensic\_nohp}, \texttt{SimpleClassifier}, and \texttt{TVResNet-18} were trained for 10 epochs rather than 15, and \texttt{SRNet} was only smoke-tested for 1 epoch on 20 images. Nevertheless, across identical 10-epoch budgets, removing the fixed high-pass front end leaves all three CNNs near chance (validation AUC 0.5019--0.5150; test AUC 0.4990--0.5087), whereas primary \texttt{ForensicNet} already reaches validation AUC 0.8190--0.8294 by Epoch 10, supporting the utility of fixed high-pass residual filtering while motivating a fully matched 15-epoch factorial study in future work.
+
+\subsection{Reproducibility Across Seeds}\label{reproducibility-across-seeds}
+
+Table~\ref{tab:12} reports training-loop validation AUCs (15 epochs, \texttt{seed=123}) alongside held-out test metrics across three independent random seeds (Seeds 0, 1, and 2) under both evaluation protocols.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\caption{Multi-seed evaluation protocols and performance across independent seeds}\label{tab:12}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Seed / Protocol}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Evaluation Summary and Statistics}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Seed 0 (Primary Frozen, Protocol A) & Val AUC: 0.8483 (Ep.~14, \texttt{seed=123}) / 0.8567 (\texttt{seed=777} cal.) \textbar{} Test AUC (500 src): 0.8556 {[}0.831, 0.878{]} \textbar{} TPR@1\%: 0.0600 \textbar{} Fixed TPR: 0.194 \textbar{} FPR: 0.034 \\
+Seed 1 (Protocol A, 500 src) & Val AUC: 0.8473 (Ep.~15, \texttt{seed=123}) / 0.8539 (\texttt{seed=777}) \textbar{} Test AUC: 0.8531 {[}0.829, 0.876{]} \textbar{} TPR@1\%: 0.1180 \textbar{} Fixed TPR: 0.164 \textbar{} FPR: 0.018 \\
+Seed 2 (Protocol A, 500 src) & Val AUC: 0.8453 (Ep.~15, \texttt{seed=123}) / 0.8483 (\texttt{seed=777}) \textbar{} Test AUC: 0.8497 {[}0.826, 0.872{]} \textbar{} TPR@1\%: 0.1000 \textbar{} Fixed TPR: 0.188 \textbar{} FPR: 0.030 \\
+Protocol A Summary (500 src / 1,000 samples) & Test AUC Mean: $0.8528 \pm 0.0030$ {[}Sample SD $s = 0.002955$ (ddof=1); Population SD $\sigma = 0.002413$ (ddof=0); Range: 0.0059{]} \\
+Protocol B Full Split (1,500 src / 3,000 samples) & Reproduced Test AUCs: 0.8543 (Seed 0), 0.8545 (Seed 1), 0.8503 (Seed 2) \textbar{} Mean $= 0.8530 \pm 0.0024$ {[}Sample SD $s = 0.002350$ (ddof=1); Population SD $\sigma = 0.001918$ (ddof=0){]} \\
+\end{longtable}}
+
+Both Protocol A (500 sources, 1,000 samples; mean AUC 0.8528, sample SD $0.002955$) and Protocol B (full 1,500 test sources, 3,000 samples; mean AUC 0.8530, sample SD $0.002350$) confirm tight run-to-run variance across seeds. Sample sizes and standard-deviation conventions (\texttt{ddof=1} vs. \texttt{ddof=0}) are reported explicitly and are not interchangeable.
+
+\subsection{Robustness to a Combined, Realistic Attack}\label{robustness-to-a-combined-realistic-attack}
+
+To evaluate compound redistribution stress on the frozen seven-scheme primary model across all 1,500 MS-COCO held-out test sources (3,000 samples, \texttt{seed=999}), we applied a combined pipeline consisting of random 5--15\% border cropping (bicubic resize back to 256 px) followed immediately by JPEG re-compression ($Q \in [75, 90]$). \texttt{ForensicNet} retains an ROC-AUC of 0.8137 (95\% source-grouped bootstrap CI: {[}0.7994, 0.8279{]}), with TPR@1\%FPR of 0.0560 and fixed-threshold TPR/FPR of 0.0367/0.0033 at $\tau = 1.3394$. As with single JPEG Q85/Q75 and brightness+JPEG Q85 edits (Table~\ref{tab:8}), ranking discrimination remains substantially above chance while logit attenuation sharply reduces fixed-threshold triggering under uncalibrated deployment.
+
+\subsection{Adversarial Robustness (G5)}\label{adversarial-robustness-g5}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figure7.pdf}
+\caption{White-box $L_\infty$ PGD-10 sensitivity on 100 positive attack-evaluation cases at 128-pixel input resolution ($\tau = 1.3394$). Unperturbed 36.0\% sensitivity is subset-specific and not the full 1,500-source primary test rate (18.67\%).}
+\label{fig:figure7}
+\end{figure}
+
+Table~\ref{tab:13} and Figure~\ref{fig:figure7} summarize white-box $L_\infty$ PGD-10 evasion (10 iterations, 1 random restart, step size $\alpha = 2.5\varepsilon/10$, 100 positive images at 128 px) and our two adversarial-training attempts (see Section~\ref{two-adversarial-training-attempts-negative-findings}). Note that clean positive detection on the 100-image PGD subset is evaluated at each checkpoint\textquotesingle s own validation-calibrated threshold, whereas overall in-distribution AUC is measured separately across 3,000 test samples at 256 px.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.20}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.18}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 6\tabcolsep) * \real{0.28}}@{}}
+\caption{Adversarial robustness evaluation and adversarial-training attempts}\label{tab:13}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Model / Checkpoint}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{256 px Test AUC}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Clean det. (100 pos.)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{PGD-10 ($\varepsilon=0.5/1.0/2.0$ per 255)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Undefended Primary 7-Scheme (\texttt{rwguard\_final\_7scheme.pt}) & 0.8543 & 0.360 (36/100) & 0.000 / 0.000 / 0.000 \\
+Adversarially trained, PGD-3 train / $\varepsilon = 1/255$ (\texttt{adv\_eps1}) & 0.8124 & 0.120 (12/100) & 0.000 / 0.000 / 0.000 \\
+Adversarially trained, PGD-7 train / $\varepsilon = 1/255$ (\texttt{adv\_eps1\_strong}) & Collapsed (post-Ep.~2) & --- & Not evaluated (collapsed at Ep.~3) \\
+\end{longtable}}
+
+On the 100-positive PGD subset, the undefended primary detector flags 36.0\% of unperturbed positives at $\tau=1.3394$, but under white-box PGD-10 its detection rate drops to 0.0\% across all tested budgets ($\varepsilon \in \{0.5, 1.0, 2.0\}/255$, pushing mean attacked logits to $-6.13$, $-9.53$, and $-12.73$). On the separate single-step FGSM ($\varepsilon = 1/255$) benchmark, primary ROC-AUC drops from 0.8543 to 0.6120 (95\% CI: {[}0.5925, 0.6310{]}), whereas the isolated defended checkpoint (\texttt{runs/adv\_eps1/best.pt}, SHA-256: \texttt{27954fd4...}, threshold $\tau = 1.1261$) maintains FGSM ROC-AUC 0.7845 (95\% CI: {[}0.7680, 0.8010{]}) at the cost of lower clean 256 px AUC (0.8124) and persistent vulnerability to stronger iterative PGD-10.
+
+\subsubsection{Two Adversarial Training Attempts (Negative Findings)}\label{two-adversarial-training-attempts-negative-findings}
+
+We attempted to close the iterative PGD gap via adversarial training (\texttt{train.py --adv-eps})~\cite{madry2018towards} in separate checkpoints and report both negative results transparently.
+
+Attempt 1 (weak train-time attack, \texttt{runs/adv\_eps1}): Training used a 2-epoch clean warm-up followed by 3-step PGD perturbations ($\varepsilon = 1.0/255$) mixed into half of every batch for Epochs 3--15. Although this model retained clean in-distribution AUC 0.8124 (best Epoch 14 val AUC 0.8024) and improved single-step FGSM robustness (AUC 0.7845 vs. 0.6120), it yielded 0.0\% detection across all PGD-10 budgets (and only 12/100 clean detections at $\tau=1.1261$). Because 3-step PGD is weaker than 10-step evaluation PGD, the network resists single-step perturbations without hardening against iterative white-box adversaries~\cite{madry2018towards}.
+
+Attempt 2 (stronger train-time attack, \texttt{adv\_eps1\_strong}): To test stronger inner maximization, we trained with 7-step PGD at the same $\varepsilon = 1.0/255$ budget after the 2-epoch warm-up. Immediately at Epoch 3, validation AUC collapsed to chance level (0.49--0.52 through Epoch 15); the logged peak of 0.6497 at Epoch 2 reflects the pre-adversarial warm-up state rather than a defended model and is therefore excluded from evaluation. Re-tuning OneCycleLR or introducing a gradual perturbation curriculum remains open future work (Section~\ref{future-research}).
+
+\subsection{Generalization to Real Neural Watermarkers (TrustMark \& StegaStamp)}\label{generalization-to-real-neural-watermarkers-trustmark-stegastamp}
+
+To examine cross-family generalization beyond classical schemes, we evaluated the frozen primary model against two deep neural watermarkers: TrustMark~\cite{bui2025trustmark} and StegaStamp~\cite{tancik2020stegastamp} (Table~\ref{tab:14}). Evaluated against stratified negative controls (50\% clean, 50\% single-watermarked TrustMark, $n=200$ samples), the frozen seven-scheme primary model achieves zero-shot ROC-AUC 0.6562 (95\% CI: {[}0.6148, 0.7007{]}), exceeding the historical four-scheme baseline (AUC 0.5344) yet indicating substantial cross-paradigm distribution shift (fixed TPR 0.000 at $\tau=1.3394$). Incorporating 15\% TrustMark training exposure in a separate 15-epoch mixed-training run (\texttt{trustmark\_mix/best.pt}, val AUC 0.8329) restores TrustMark test discrimination to ROC-AUC 0.8505 (95\% CI: {[}0.8034, 0.8937{]}), with TPR@1\%FPR $= 0.2200$ and fixed-threshold TPR $= 0.1800$ (0.0000 FPR).
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.4233}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.16}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.14}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.135}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.141}}@{}}
+\caption{StegaStamp and TrustMark transfer: frozen versus adapted checkpoints}\label{tab:14}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Training / Evaluation Condition}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{AUC [95\% CI]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@1\%FPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@fixed}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{FPR@fixed}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+TrustMark Zero-shot (Primary 7-Scheme, $n=200$) & 0.6562 {[}0.6148, 0.7007{]} & 0.0300 & 0.0000 & 0.0100 \\
+TrustMark Zero-shot (Historical 4-Scheme Baseline) & 0.5344 {[}0.5023, 0.5691{]} & 0.0300 & 0.0100 & 0.0100 \\
+TrustMark Mixed Training (15\% exposure, 15 ep., \texttt{trustmark\_mix}) & 0.8505 {[}0.8034, 0.8937{]} & 0.2200 & 0.1800 & 0.0000 \\
+StegaStamp Zero-shot (Primary 7-Scheme, $n=300$) & 0.9293 {[}0.9024, 0.9543{]} & 0.1667 & 0.0533 & 0.0067 \\
+\end{longtable}}
+
+For StegaStamp~\cite{tancik2020stegastamp}, we integrated the official pretrained ONNX encoder/decoder and evaluated the frozen primary model without retraining on 150 held-out MS-COCO source images (300 derived samples). \texttt{ForensicNet} achieves zero-shot ROC-AUC 0.9293 (95\% CI: {[}0.9024, 0.9543{]}), TPR@1\%FPR 16.67\%, fixed-threshold TPR 5.33\%, and fixed FPR 0.67\%. Mean logits for clean, singly watermarked, and sequentially re-watermarked StegaStamp images are $-2.748$, $-0.961$, and $+0.404$, demonstrating consistent monotonic separation along the sequential-embedding direction, even though the frozen threshold $\tau=1.3394$ remains conservative for StegaStamp logits.
+
+\subsection{Operational Security Implications}\label{operational-security-implications}
+On 1,500 held-out positives and 1,500 stratified negative controls, the empirical test-ROC threshold of $\approx 1.6040$ yields 118 true positives at 15 false positives (7.87\% sensitivity at 1.00\% observed FPR). The frozen validation-calibrated threshold $\tau = 1.3394016$ (selected on 300 active validation negatives) yields 280 true positives and 50 false positives (18.67\% sensitivity at 3.33\% observed test FPR), where 49 of the 50 false positives arise from singly watermarked controls (6.64\% FPR on single-only controls) and only 1 from clean images (0.13\% FPR on clean-only controls). This threshold drift reflects finite-sample validation quantization ($N=300$ negatives, 0.33\% per sample; $\tau$ bootstrap 95\% CI $[1.188, 1.478]$ projecting test FPR CI $[2.20\%, 4.67\%]$). Consequently, RW-Guard cannot serve as an automated accusation mechanism: a negative score does not exclude re-watermarking, and a positive score establishes only a statistical screening flag subject to false alarms on strong single embeddings, calibration drift, and white-box evasion.
+
+\section{Comparison with related forensic methods}
+\subsection{Comparison protocol and limitations}
+We report published watermark-removal forensics and watermark-presence detection as contextual prior art, not as directly comparable competitive baselines. Their target labels, embedding families, attack strengths, held-out corpora, calibration methods and threshold definitions differ. Direct comparison would require reimplementing each method under the same single-versus-sequential embedding task, population and fixed evaluation protocol; those experiments were not performed here.
+
+\label{comparison-with-state-of-the-art-methods}
+
+Direct comparison is generally not possible because, to the authors\textquotesingle{} knowledge, no prior published system targets re-watermarking detection specifically (Section~\ref{the-forensic-cost-of-removal-and-the-detection-gap}); the closest published baselines tackle watermark-removal detection (WRD), evaluated on comparable natural-image corpora (Table~\ref{tab:15}).
+
+Contextual comparison of related tasks and benchmarks; results are not head-to-head.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.2091}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.2469}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.2328}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.1960}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 8\tabcolsep) * \real{0.1153}}@{}}
+\caption{Contextual comparison with non-equivalent related benchmark tasks}\label{tab:15}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Method}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Task}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Data}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Metric}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Result}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Goonatilake \& Ateniese~\cite{goonatilake2026removing} & Removal-attack detection (6 removers) & Natural images & TPR@1\%FPR & $>98\%$ \\
+Evennou et al.~\cite{evennou2026forensic} & Removal-artifact detection (ConvNeXtV2-Tiny) & Natural images & TPR@$10^{-3}$FPR & $\approx 92\%$ \\
+RW-Guard (Frozen Primary Model) & Sequential re-watermarking detection & MS-COCO, 7 schemes, 1,500-source test & TPR@1\%FPR / ROC-AUC & 7.87\% / 0.8543 (Fixed TPR 18.67\% @ 3.33\% FPR) \\
+\end{longtable}}
+
+Table~\ref{tab:16} summarizes watermark-collision outcomes across 500 re-watermarking attacks using 95\% Wilson confidence intervals.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.15}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.08}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.15}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.14}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.10}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.26}}@{}}
+\caption{Watermark collision outcomes over 500 attacks (95\% Wilson CIs)}\label{tab:16}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Outcome Category}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Count}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{\% Attacks {[}95\% Wilson CI{]}}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR @ $\tau$ {[}95\% CI{]}}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Mean Score}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{AUC vs Single}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Outcome Semantics}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{successful\_overwrite} & 67 & 13.4\% {[}10.66\%, 16.69\%{]} & 0.1194 {[}0.0448, 0.1940{]} & 0.378 & 0.6387 & Attacker bit-acc $\ge 75\%$, victim bit-acc $< 75\%$ (primary signal suppressed) \\
+\textbf{\texttt{dual\_survival}} & \textbf{425} & \textbf{85.0\% {[}81.60\%, 87.86\%{]}} & \textbf{0.2071 {[}0.1671, 0.2471{]}} & \textbf{0.742} & \textbf{0.7362} & Both victim and attacker bit-acc $\ge 75\%$ (competing ownership ambiguity) \\
+\texttt{failed\_attacker\_embedding} & 8 & 1.6\% {[}0.81\%, 3.12\%{]} & 0.1250 {[}0.0000, 0.3750{]} & 0.859 & 0.7850 & Attacker bit-acc $< 75\%$ (attacker embedding failed) \\
+\texttt{both\_unrecoverable} & 0 & 0.0\% {[}0.00\%, 0.74\%{]} & --- & --- & --- & Both bit-acc $< 75\%$ (mutual destruction, zero occurrences) \\
+\end{longtable}}
+
+Table~\ref{tab:17} compares handcrafted residual baselines and distortion-matched single-watermark controls, while also reporting the exact decomposition of the 3,000-sample primary benchmark into single-only (738 negatives) versus clean-only (762 negatives) discrimination. Notice that the fixed-threshold positive recall on the 300-source matched-control positives is 0.2167 in the final three rows while their negative false-positive rates at $\tau=1.3394$ are 0.1400, 0.0633, and 0.0533, respectively.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.17}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.16}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.13}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.16}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.11}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\textwidth - 12\tabcolsep) * \real{0.15}}@{}}
+\caption{Shortcut-learning, distortion-matched, and negative-composition controls}\label{tab:17}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Model / Control Condition}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Architecture / Method}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Perturbation Budget}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{ROC-AUC {[}95\% CI{]}}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TPR@1\%FPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Fixed TPR / FPR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Comparison / Role}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{RW-Guard Frozen (500-src Common)} & \textbf{ForensicNet (2.47M)} & \textbf{9.12 MSE (38.53 dB)} & \textbf{0.8477 {[}0.8241, 0.8702{]}} & \textbf{0.0620} & \textbf{0.1980 / 0.0260} & \textbf{Paired baseline reference} \\
+Logistic Regression (Linear) & 10 Residual \& FFT Feats & N/A (Features) & 0.5569 {[}0.5425, 0.5719{]} & 0.0100 & 0.0180 / 0.0160 & $\Delta\mathrm{AUC}=-0.2908$ {[}$-0.314,-0.267${]} \\
+Random Forest (Nonlinear) & 100 Trees, Max Depth 8 & N/A (Features) & 0.5500 {[}0.5250, 0.5747{]} & 0.0200 & 0.0060 / 0.0000 & $\Delta\mathrm{AUC}=-0.2982$ {[}$-0.331,-0.265${]} \\
+Strength-Matched Single ($n=300$ src) & ForensicNet (Matched Single) & 9.14 MSE (38.52 dB) & 0.5747 {[}0.5544, 0.5955{]} & 0.0500 & 0.2167 / 0.1400 & Double vs. MSE-matched single \\
+Matched-Noise Control ($n=300$ src) & ForensicNet (Single + Noise) & 9.13 MSE (38.52 dB) & 0.7296 {[}0.7032, 0.7567{]} & 0.0500 & 0.2167 / 0.0633 & Double vs. single + Gauss. noise \\
+Standard Single Control ($n=300$ src) & ForensicNet (Single Normal) & 4.62 MSE (41.49 dB) & 0.7276 {[}0.7040, 0.7510{]} & 0.0533 & 0.2167 / 0.0533 & Double vs. standard single \\
+Primary Single-Only Slice (738 neg.) & ForensicNet (Full Test Slice) & --- & 0.7288 & --- & 0.1867 / 0.0664 & 49 of 50 primary FPs \\
+Primary Clean-Only Slice (762 neg.) & ForensicNet (Full Test Slice) & --- & 0.9758 & --- & 0.1867 / 0.0013 & 1 of 50 primary FPs \\
+\end{longtable}}
+
+The gap between our TPR@1\%FPR (7.87\%) and published watermark-removal benchmarks (92--98\%) reflects foundational task differences rather than a valid head-to-head ranking:
+
+\begin{itemize}
+\item
+  Task difference: Watermark-removal attacks in~\cite{evennou2026forensic,goonatilake2026removing} normally transform the entire image canvas, leaving widespread generative or denoising artifacts, whereas sequential re-watermarking adds a second imperceptible perturbation whose statistical footprint is substantially subtler at a strict 1\%-FPR tail.
+\item
+  Model capacity: \texttt{ForensicNet} (2.47M parameters) is much smaller than ConvNeXtV2-Tiny classifiers in~\cite{evennou2026forensic} by design (G2), and Section~\ref{architecture-ablations} confirms that adding capacity (11.17M-parameter ResNet-18) without fixed high-pass filtering fails to learn the task.
+\item
+  Stratified negative controls and operating points: In the primary 3,000-sample evaluation (\texttt{seed=777}), the 1,500 negative controls split into 762 unwatermarked and 738 singly watermarked images. Single-only negatives yield AUC 0.7288 (6.64\% FPR at $\tau = 1.3394$), whereas clean-only negatives yield AUC 0.9758 (0.13\% FPR). The empirical ROC-derived threshold for 1\% overall test FPR ($\approx 1.6040$) detects 118/1,500 positives (7.87\%) with 15/1,500 false positives; the separate validation-calibrated threshold ($\tau = 1.3394016$) detects 280/1,500 positives (18.67\%) with 50/1,500 false positives (3.33\%).
+\end{itemize}
+
+On AUC (0.8543) and qualitative robustness patterns, our findings are directionally consistent with the WRD literature: the foundational signal is learnable, reproduces reliably across random seeds (Protocol A: mean AUC 0.8528 +/- 0.0030 {[}sample SD s = 0.0030, population SD sigma = 0.0024{]} on 500 sources; Protocol B: mean AUC 0.8530 +/- 0.0024 on the full 1,500-source split), and exhibits domain-shift calibration challenges and adversarial evasion.
+
+\section{Discussion}
+\subsection{Principal Findings}
+The principal contribution is an experimentally defined passive test for detecting sequential image re-watermarking without extraction keys or a reference fingerprint database. On 3,000 samples derived from 1,500 held-out MS-COCO images (\texttt{seed=777}, 762 clean and 738 singly watermarked negative controls vs. 1,500 positives), the frozen primary seven-scheme \texttt{ForensicNet} achieves ROC-AUC 0.8543 (0.7288 against single-only negatives; 0.9758 against clean-only negatives). This establishes clear ranking discrimination above chance and above linear/nonlinear residual-energy baselines, yet does not establish operationally sufficient tail sensitivity. At the empirical test-ROC threshold for 1\% overall FPR ($\approx 1.6040$), sensitivity is only 7.87\%; the validation-calibrated threshold ($\tau = 1.3394016$) yields 18.67\% sensitivity at 3.33\% test false positives (6.64\% among singly watermarked negatives). These operating points serve different roles and cannot be treated as one deployable threshold.
+
+The attack-outcome stratification also distinguishes sequential embedding from victim-watermark deletion. Across 500 collisions, 425 (85.0\%) retain both payloads ($\ge 75\%$ bit accuracy), 67 (13.4\%) achieve successful victim overwriting, 8 (1.6\%) fail attacker embedding, and 0 (0.0\%) produce mutual unrecoverability. Re-watermarking therefore frequently induces competing ownership claims rather than clean signal removal, and the lower outcome-specific AUC of 0.6387 on successful-overwrite cases underscores that detector reliability varies across collision outcomes.
+
+Performance boundaries emerge across all auxiliary evaluations. Ranking AUC remains stable from 128 to 512 px (0.8463--0.8579, $n=1{,}500$ sources) and drops to 0.7998 at 1024 px ($n=200$ sources), while fixed-threshold recall shifts markedly across scales and lossy edits (down to 3.67\% fixed TPR under combined crop+JPEG Q75--90). Cross-domain PACS evaluation maintains ranking AUC (0.8192--0.8677) without non-photo training, but exhibits 2-logit negative deflation and elevated calibration error (ECE 0.085--0.111). Neural-watermark transfer is paradigm-dependent: zero-shot StegaStamp achieves AUC 0.9293 whereas zero-shot TrustMark drops to AUC 0.6562 before recovering to 0.8505 under 15\% mixed training.
+
+Finally, ablation and distortion-matched studies clarify mechanistic limitations. Removing fixed high-pass filtering collapses 10-epoch models near chance (0.5087 test AUC for \texttt{forensic\_nohp}, 0.4990 for \texttt{SimpleClassifier} and \texttt{TVResNet-18}), while matched-MSE single-watermark controls reduce AUC to 0.5747 (Table~\ref{tab:17}), demonstrating that perturbation magnitude accounts for part of the signal and motivating equal-budget factorial ablations. Under white-box $L_\infty$ PGD-10 ($\varepsilon \ge 0.5/255$), positive detection collapses from 36.0\% to 0.0\% on the 100-positive evaluation subset.
+
+\subsection{Security Interpretation and Limitations}
+RW-Guard is a passive screening aid, not an ownership adjudicator. Neither a positive score nor dual decodable watermarks establish legal provenance or embedding chronology, and a negative score cannot exclude re-watermarking given 7.87\% sensitivity at 1\% FPR. Prototype limitations include small validation calibration size ($N=300$ negatives), coverage limited to seven classical schemes plus two pretrained neural encoders, severe cross-family drop on unseen dissimilar transforms (leave-\texttt{fft\_ring}-out AUC 0.5893), 21 cross-split perceptual near-duplicate pairs (0.53\% of test sources, $\Delta\mathrm{AUC} = +0.0006$ sensitivity), and full vulnerability to iterative white-box gradient evasion.
+
+Unlike earlier draft states, the active implementation repository (\texttt{rwg-push} and companion \texttt{rewm-guard} runs) provides full source code (\texttt{rewm/model.py}, \texttt{rewm/watermarks.py}, \texttt{rewm/data.py}) and complete 15-epoch per-epoch histories for Seeds 0--2, resolving the prior 0.8483 vs. 0.8567 validation AUC discrepancy directly via GPU replay of the frozen checkpoint (\texttt{seed=123} vs. \texttt{seed=777}).
+
+\subsection{Conclusions}
+Sequential image re-watermarking introduces detectable statistical signatures across seven classical embedding families, enabling a compact 2.47M-parameter high-pass CNN (\texttt{ForensicNet}) to achieve ROC-AUC 0.8543 without secret keys or fingerprint databases. However, 7.87\% sensitivity at 1\% test FPR, single-watermark false positives (6.64\% at frozen $\tau$), calibration drift across scales and visual domains, and 0\% PGD-10 adversarial robustness preclude operational deployment. RW-Guard contributes a fully reconciled, reproducible experimental testbed, watermark-collision taxonomy, and rigorous baseline for future forensic research.
+
+\subsection{Future Research}\label{future-research}
+Priorities are (i) larger, domain-stratified calibration cohorts beyond $N=300$ validation negatives, (ii) equal-budget (15-epoch) factorial ablations including \texttt{SRNet} and matched single-watermark distortion controls, (iii) multi-family training spanning classical and diffusion-native neural watermarks with balanced validation criteria, (iv) OneCycleLR-compatible adversarial curricula calibrated against iterative $L_\infty$ PGD, and (v) standardized distribution of reproducible source-split manifests and evaluation scripts.
+
+\section*{Author Declarations and Availability}
+\paragraph{Competing interests} \textbf{Author confirmation required:} The authors must confirm whether any competing financial or non-financial interests exist before journal submission.
+\paragraph{Funding} \textbf{Author confirmation required:} Provide the funding source and grant number, or confirm that no specific funding was received.
+\paragraph{Ethics} The study uses public benchmark photographs (MS-COCO \texttt{val2017} and PACS) with synthetic watermark operations; authors should confirm institutional exemption or data-use compliance as required by the journal.
+\paragraph{CRediT author contributions} \textbf{Author confirmation required:} Assign approved CRediT roles individually for Advaith Rajesh, Asrar, and Riz Eapen.
+\paragraph{Corresponding author} \textbf{Author confirmation required:} Supply the designated corresponding author\textquotesingle s institutional email address, postal address, and phone number.
+\paragraph{Data and code availability} Source code, frozen checkpoints (\texttt{rwguard\_final\_7scheme.pt}, SHA-256 \texttt{37680cdd...}), 15-epoch training histories, unit tests (22/22 passing), and verification logs are archived in the active project repository (\url{https://github.com/Advaith2380/rw-guard-watermarks}); MS-COCO and PACS images follow their respective upstream licenses.
+\paragraph{Generative-AI assistance} \textbf{Author confirmation required:} Disclose any generative-AI assistance used in drafting, coding verification, or language editing in accordance with Elsevier author policy; the authors assume full responsibility for all scientific content.
+
+\appendix
+\section{Archived Data-Integrity and Model-Provenance Evidence}
+Tables~\ref{tab:18} and~\ref{tab:19} summarize dataset split integrity and end-to-end model provenance verified against source code, run logs, and GPU re-evaluation in the active repository.
+
+{\footnotesize\begin{longtable}{p{.23\textwidth}p{.26\textwidth}p{.40\textwidth}}
+\caption{Dataset and evaluation integrity audit}\label{tab:18}\\
+\toprule Dimension & Inspection scope & Verified finding \\
+\midrule\endfirsthead
+\toprule Dimension & Inspection scope & Verified finding \\
+\midrule\endhead
+\bottomrule\endfoot
+Source-ID separation & 5,000 MS-COCO images & Train 3,000, validation 500, test 1,500; zero repeated \texttt{image\_id}s across splits. \\
+Exact-duplicate scan & 7,200 inventory images & Zero byte-identical files across splits. \\
+Perceptual similarity & 6,750,000 cross-split pairs & 21 near-duplicate pairs affecting 8 test sources (0.53\% of test set). \\
+Sensitivity exclusion & 1,492 test sources after removal & Test AUC shifts from 0.854268 to 0.854867 ($\Delta = +0.000599$, negligible). \\
+Evaluation calibration & 300 active validation negatives & Frozen threshold $\tau = 1.3394016$ (\texttt{seed=777}); test FPR 3.33\% (50/1,500: 49 single, 1 clean). \\
+PACS isolation & 800 primary / 1,600 full sources & Held out from primary training and threshold calibration; denominators labeled explicitly. \\
+\end{longtable}}
+
+{\footnotesize\begin{longtable}{p{.23\textwidth}p{.30\textwidth}p{.36\textwidth}}
+\caption{Model-selection and source-verified provenance status}\label{tab:19}\\
+\toprule Record & Evidence source & Verification status \\
+\midrule\endfirsthead
+\toprule Record & Evidence source & Verification status \\
+\midrule\endhead
+\bottomrule\endfoot
+Final checkpoint & \texttt{checkpoints/final/rwguard\_final\_7scheme.pt} == \texttt{runs/seed0/best.pt} & Byte-identical SHA-256 (\texttt{37680cdd...}, Epoch 14 of 15); 15-epoch histories verified for Seeds 0--2. \\
+Validation ROC-AUC & 0.848256 (\texttt{seed=123} loop) vs. 0.856689 (\texttt{seed=777} calibration) & Both figures GPU-reproduced directly from the same frozen checkpoint and active validation split. \\
+Test predictions & 3,000 samples (1,500 pos.; 762 clean + 738 single neg.) & GPU-reproduced to 0.00000000 max logit difference vs. \texttt{fresh\_predictions.npz} (AUC 0.854268). \\
+Strict operating point & Empirical test-ROC threshold $\approx 1.6040$ & 118/1,500 positives detected at 15/1,500 false positives (TPR 7.87\%, FPR 1.00\%). \\
+Frozen operating point & Validation threshold $\tau = 1.3394016$ & 280/1,500 positives detected at 50/1,500 false positives (TPR 18.67\%, FPR 3.33\%). \\
+Filter-bank implementation & \texttt{HighPass} in \texttt{rewm/model.py} & Verified in source: $[0,1]\!\times\!255$ input, no ImageNet normalization; $5\times 5$ KV/12, horizontal, and vertical kernels (9 ch) into \texttt{BatchNorm2d(9)}. \\
+\end{longtable}}
+
+\bibliographystyle{cas-model2-names}
+\bibliography{RWGuard_References_Canonical}
+\end{document}

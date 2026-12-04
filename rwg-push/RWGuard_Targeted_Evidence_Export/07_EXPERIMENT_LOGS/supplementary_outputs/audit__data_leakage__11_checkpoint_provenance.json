@@ -1,0 +1,27 @@
+{
+  "checkpoint_path": "checkpoints/final/rwguard_final_7scheme.pt",
+  "sha256": "37680cdd2d4e5100cbb8aa1642e78b9bb3df373e79efd9f8512f89e15d0c0573",
+  "file_size_bytes": 9909673,
+  "model_architecture": "ForensicNet",
+  "parameter_count": 2466099,
+  "watermarking_schemes": [
+    "dct_qim",
+    "dwt_qim",
+    "ss_spatial",
+    "fft_ring",
+    "nmp_freq",
+    "svd_qim",
+    "dct_svd"
+  ],
+  "training_source_images": 3000,
+  "training_seed": 0,
+  "training_epochs": 15,
+  "best_epoch": 14,
+  "frozen_threshold": 1.3394016,
+  "secondary_defended_checkpoint": {
+    "path": "runs/adv_eps1/best.pt",
+    "sha256": "27954fd43360830d76fa107036567e9486844fa85d6a058c84d438b2e6caefed",
+    "purpose": "PGD adversarial training defense experiment (isolated from primary baseline)"
+  },
+  "provenance_verdict": "VERIFIED_EXACT"
+}

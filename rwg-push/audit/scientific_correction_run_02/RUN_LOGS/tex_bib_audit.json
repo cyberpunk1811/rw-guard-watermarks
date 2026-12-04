@@ -1,0 +1,31 @@
+{
+  "bib_key_count": 36,
+  "bib_unique": 36,
+  "cited_key_count": 36,
+  "missing_in_bib": [],
+  "unused_in_tex": [],
+  "longtable_count": 19,
+  "missing_endfirsthead": [
+    "tab:1",
+    "tab:2",
+    "tab:3",
+    "tab:4",
+    "tab:5",
+    "tab:6",
+    "tab:7",
+    "tab:8",
+    "tab:9",
+    "tab:10",
+    "tab:11",
+    "tab:12",
+    "tab:13",
+    "tab:14",
+    "tab:15",
+    "tab:16",
+    "tab:17"
+  ],
+  "has_endfirsthead": [
+    "tab:18",
+    "tab:19"
+  ]
+}

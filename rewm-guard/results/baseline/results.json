@@ -1,0 +1,256 @@
+{
+  "results": {
+    "threshold": 1.1413229703903198,
+    "1 in-distribution": {
+      "COCO 256px (seen schemes)": {
+        "n": 1000,
+        "auc": 0.871588,
+        "tpr_at_1pct_fpr": 0.222,
+        "tpr_at_0p1pct_fpr": 0.032,
+        "tpr_fixed_thr": 0.292,
+        "fpr_fixed_thr": 0.028
+      }
+    },
+    "2 benign post-processing": {
+      "none": {
+        "n": 1000,
+        "auc": 0.885196,
+        "tpr_at_1pct_fpr": 0.244,
+        "tpr_at_0p1pct_fpr": 0.036,
+        "tpr_fixed_thr": 0.348,
+        "fpr_fixed_thr": 0.032
+      },
+      "jpeg95": {
+        "n": 1000,
+        "auc": 0.869744,
+        "tpr_at_1pct_fpr": 0.188,
+        "tpr_at_0p1pct_fpr": 0.028,
+        "tpr_fixed_thr": 0.306,
+        "fpr_fixed_thr": 0.024
+      },
+      "jpeg85": {
+        "n": 1000,
+        "auc": 0.858612,
+        "tpr_at_1pct_fpr": 0.116,
+        "tpr_at_0p1pct_fpr": 0.03,
+        "tpr_fixed_thr": 0.186,
+        "fpr_fixed_thr": 0.018
+      },
+      "jpeg75": {
+        "n": 1000,
+        "auc": 0.849936,
+        "tpr_at_1pct_fpr": 0.142,
+        "tpr_at_0p1pct_fpr": 0.014,
+        "tpr_fixed_thr": 0.16,
+        "fpr_fixed_thr": 0.016
+      },
+      "noise1": {
+        "n": 1000,
+        "auc": 0.877892,
+        "tpr_at_1pct_fpr": 0.196,
+        "tpr_at_0p1pct_fpr": 0.044,
+        "tpr_fixed_thr": 0.338,
+        "fpr_fixed_thr": 0.032
+      },
+      "noise2": {
+        "n": 1000,
+        "auc": 0.867152,
+        "tpr_at_1pct_fpr": 0.164,
+        "tpr_at_0p1pct_fpr": 0.04,
+        "tpr_fixed_thr": 0.344,
+        "fpr_fixed_thr": 0.038
+      },
+      "blur0.5": {
+        "n": 1000,
+        "auc": 0.87524,
+        "tpr_at_1pct_fpr": 0.208,
+        "tpr_at_0p1pct_fpr": 0.054,
+        "tpr_fixed_thr": 0.172,
+        "fpr_fixed_thr": 0.01
+      },
+      "bright": {
+        "n": 1000,
+        "auc": 0.832736,
+        "tpr_at_1pct_fpr": 0.162,
+        "tpr_at_0p1pct_fpr": 0.052,
+        "tpr_fixed_thr": 0.242,
+        "fpr_fixed_thr": 0.024
+      }
+    },
+    "3 resolution": {
+      "128px": {
+        "n": 1000,
+        "auc": 0.87204,
+        "tpr_at_1pct_fpr": 0.146,
+        "tpr_at_0p1pct_fpr": 0.004,
+        "tpr_fixed_thr": 0.354,
+        "fpr_fixed_thr": 0.042
+      },
+      "256px": {
+        "n": 1000,
+        "auc": 0.871588,
+        "tpr_at_1pct_fpr": 0.222,
+        "tpr_at_0p1pct_fpr": 0.032,
+        "tpr_fixed_thr": 0.292,
+        "fpr_fixed_thr": 0.028
+      },
+      "384px": {
+        "n": 1000,
+        "auc": 0.867172,
+        "tpr_at_1pct_fpr": 0.232,
+        "tpr_at_0p1pct_fpr": 0.016,
+        "tpr_fixed_thr": 0.232,
+        "fpr_fixed_thr": 0.014
+      }
+    },
+    "5 cross-domain (PACS)": {
+      "art_painting": {
+        "n": 800,
+        "auc": 0.84224375,
+        "tpr_at_1pct_fpr": 0.1475,
+        "tpr_at_0p1pct_fpr": 0.0575,
+        "tpr_fixed_thr": 0.35,
+        "fpr_fixed_thr": 0.0525
+      },
+      "cartoon": {
+        "n": 800,
+        "auc": 0.8908625,
+        "tpr_at_1pct_fpr": 0.2975,
+        "tpr_at_0p1pct_fpr": 0.0025,
+        "tpr_fixed_thr": 0.0275,
+        "fpr_fixed_thr": 0.0025
+      },
+      "photo": {
+        "n": 800,
+        "auc": 0.8189625,
+        "tpr_at_1pct_fpr": 0.105,
+        "tpr_at_0p1pct_fpr": 0.0525,
+        "tpr_fixed_thr": 0.36,
+        "fpr_fixed_thr": 0.0575
+      },
+      "sketch": {
+        "n": 800,
+        "auc": 0.89721875,
+        "tpr_at_1pct_fpr": 0.345,
+        "tpr_at_0p1pct_fpr": 0.2125,
+        "tpr_fixed_thr": 0.0025,
+        "fpr_fixed_thr": 0.0
+      }
+    },
+    "6 adversarial": {
+      "clean positives detected": 0.4,
+      "PGD-10 eps=0.5/255": 0.0,
+      "PGD-10 eps=1.0/255": 0.0,
+      "PGD-10 eps=2.0/255": 0.0
+    }
+  },
+  "breakdown": {
+    "in-distribution": {
+      "clean": {
+        "n": 262,
+        "flagged": 0.007633587786259542,
+        "label": 0
+      },
+      "dct_qim>dct_qim": {
+        "n": 27,
+        "flagged": 0.37037037037037035,
+        "label": 1
+      },
+      "dct_qim>dwt_qim": {
+        "n": 40,
+        "flagged": 0.6,
+        "label": 1
+      },
+      "dct_qim>fft_ring": {
+        "n": 43,
+        "flagged": 0.16279069767441862,
+        "label": 1
+      },
+      "dct_qim>ss_spatial": {
+        "n": 27,
+        "flagged": 0.48148148148148145,
+        "label": 1
+      },
+      "dwt_qim>dct_qim": {
+        "n": 23,
+        "flagged": 0.391304347826087,
+        "label": 1
+      },
+      "dwt_qim>dwt_qim": {
+        "n": 35,
+        "flagged": 0.22857142857142856,
+        "label": 1
+      },
+      "dwt_qim>fft_ring": {
+        "n": 32,
+        "flagged": 0.1875,
+        "label": 1
+      },
+      "dwt_qim>ss_spatial": {
+        "n": 32,
+        "flagged": 0.3125,
+        "label": 1
+      },
+      "fft_ring>dct_qim": {
+        "n": 35,
+        "flagged": 0.22857142857142856,
+        "label": 1
+      },
+      "fft_ring>dwt_qim": {
+        "n": 39,
+        "flagged": 0.23076923076923078,
+        "label": 1
+      },
+      "fft_ring>fft_ring": {
+        "n": 29,
+        "flagged": 0.034482758620689655,
+        "label": 1
+      },
+      "fft_ring>ss_spatial": {
+        "n": 32,
+        "flagged": 0.15625,
+        "label": 1
+      },
+      "single:dct_qim": {
+        "n": 57,
+        "flagged": 0.03508771929824561,
+        "label": 0
+      },
+      "single:dwt_qim": {
+        "n": 59,
+        "flagged": 0.1016949152542373,
+        "label": 0
+      },
+      "single:fft_ring": {
+        "n": 71,
+        "flagged": 0.014084507042253521,
+        "label": 0
+      },
+      "single:ss_spatial": {
+        "n": 51,
+        "flagged": 0.058823529411764705,
+        "label": 0
+      },
+      "ss_spatial>dct_qim": {
+        "n": 31,
+        "flagged": 0.45161290322580644,
+        "label": 1
+      },
+      "ss_spatial>dwt_qim": {
+        "n": 21,
+        "flagged": 0.6190476190476191,
+        "label": 1
+      },
+      "ss_spatial>fft_ring": {
+        "n": 25,
+        "flagged": 0.16,
+        "label": 1
+      },
+      "ss_spatial>ss_spatial": {
+        "n": 29,
+        "flagged": 0.1724137931034483,
+        "label": 1
+      }
+    }
+  }
+}

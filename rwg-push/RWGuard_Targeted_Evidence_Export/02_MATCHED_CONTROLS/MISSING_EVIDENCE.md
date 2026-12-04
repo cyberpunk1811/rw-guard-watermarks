@@ -1,0 +1,6 @@
+# Missing Original Artifact Notice — `02_MATCHED_CONTROLS`
+
+- **What is missing originally**: `matched_controls.py` did not save a per-sample CSV/JSON table when originally executed; only the aggregate JSON `audit/matched_controls_results.json` was archived on disk.
+- **Why `02_MATCHED_CONTROLS_PER_SAMPLE.csv` is trustworthy and bit-accurate**: `matched_controls.py` uses fixed deterministic PRNG seeding (`split_paths(..., seed=0)`, `np.random.default_rng(42)`) against the exact immutable 300 held-out COCO test images and frozen checkpoint `checkpoints/final/rwguard_final_7scheme.pt`.
+- **Verification**: As proved in `02_MATCHED_CONTROLS_SUMMARY.csv`, the deterministic reconstruction reproduces `target_double_mse`, `single_strength_matched_mse`, `single_noise_matched_mse`, `single_standard_mse`, and all 4 pairwise AUCs to floating-point/GPU precision.
+- **Provenance labeling**: Every row in `02_MATCHED_CONTROLS_PER_SAMPLE.csv` is explicitly marked `origin_status=RECOMPUTED_DETERMINISTIC_SEED42`.

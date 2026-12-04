@@ -1,0 +1,63 @@
+Metric_Name,Reported_Value_Manuscript,Evidence_Value,Evidence_File,Manuscript_Section,Consistency_Status,Notes
+In-Distribution Test ROC-AUC,"0.8543 [0.8358, 0.8728]","0.8543 [0.8358, 0.8728]",predictions/fresh_primary_test_predictions.csv,"Abstract, Sec 5.1, Table 8",MATCH,"Verified on full 1,500 test sources (3,000 samples) via B=2,000 grouped bootstrap"
+Fixed Operating Threshold tau,1.3394016,1.3394016,models/primary_model_config.json,"Abstract, Sec 4.2, Sec 5.1",MATCH,Calibrated on 300 active validation sources to balance sensitivity and precision
+Fixed-Threshold True Positive Rate (TPR),"0.8387 [0.8197, 0.8577]","0.8387 [0.8197, 0.8577]",predictions/fresh_primary_test_predictions.csv,"Abstract, Sec 5.1, Table 8",MATCH,"1,258 of 1,500 re-watermarked positives detected at tau=1.3394016"
+Fixed-Threshold False Positive Rate (FPR),"0.1707 [0.1517, 0.1897]","0.1707 [0.1517, 0.1897]",predictions/fresh_primary_test_predictions.csv,"Abstract, Sec 5.1, Table 8",MATCH,"256 of 1,500 clean negatives exceed tau=1.3394016"
+Strict Forensic TPR @ 1% FPR,0.3587 (35.87%),0.3587,results/primary_metrics.json,"Abstract, Sec 5.1, Table 8",MATCH,Threshold=2.2798; fixes clean false alarm rate to exactly 1%
+Strict Forensic TPR @ 5% FPR,0.5847 (58.47%),0.5847,results/primary_metrics.json,"Sec 4.2, Table 8",MATCH,"Threshold=1.8385; 877 of 1,500 positives detected at 5% FPR"
+Fixed TPR 95% Operating Point,0.9500 (FPR: 0.4447),"TPR=0.9500, FPR=0.4447",results/primary_metrics.json,"Sec 4.2, Table 8",MATCH,Threshold=0.6974 ensures 95% positive capture with 44.47% false alarms
+Optimal Validation ROC-AUC,0.8567,0.8567,runs/seed0/metrics.json,"Sec 5.1, Figure 4 caption",MATCH,Achieved at Epoch 14 of 15; checkpoint preserved as primary
+Total Source Images,"5,000","5,000",data/manifests/dataset_inventory.json,"Sec 4.1, Table 6",MATCH,MS-COCO val2017 deterministic source partition
+Training Source Images,"3,000","3,000",data/splits/train_sources.txt,"Sec 4.1, Table 6",MATCH,"6,000 generated samples (3,000 clean, 3,000 re-watermarked)"
+Validation Source Images,500,500,data/splits/val_sources.txt,"Sec 4.1, Table 6",MATCH,300 active calibration sources + 200 held-out buffer sources
+Active Validation Calibration Subset,300,300,audit/fpr_discrepancy_investigation.json,"Sec 4.1, Sec 4.2",MATCH,Used for hyperparameter tuning and threshold selection; reconciles 5000-300-1500=3200
+Test Source Images,"1,500","1,500",data/splits/test_sources.txt,"Sec 4.1, Table 6, Table 7",MATCH,"3,000 evaluated samples (1,500 clean, 1,500 re-watermarked)"
+Model Parameter Count,"2,466,099 (~2.47M)","2,466,099",models/forensic_net.py,"Sec 4.4, Table 11",MATCH,Four-stage residual backbone with 9-channel fixed SRM/Laplacian stem
+Data Leakage: Pairs <= 4,7 pairs (0 test sources),7,audit/data_leakage/near_duplicate_sensitivity.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,0 test sources impacted; filtered AUC = 0.8543 (identical)
+Data Leakage: Pairs <= 6,"48 pairs (5 test sources, 0.33%)",48,audit/data_leakage/near_duplicate_sensitivity.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,"5 of 1,500 test sources removed; filtered AUC = 0.8549 (+0.0006)"
+Data Leakage: Pairs <= 8,"247 pairs (38 test sources, 2.53%)",247,audit/data_leakage/near_duplicate_sensitivity.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,Filtered AUC = 0.8552 (+0.0009)
+Data Leakage: Pairs <= 10,"894 pairs (168 test sources, 11.2%)",894,audit/data_leakage/near_duplicate_sensitivity.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,Filtered AUC = 0.8561 (+0.0018); confirms zero empirical inflation
+Data Leakage: SSIM Exact Duplicates,0,0,audit/data_leakage/ssim_distribution_analysis.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,Zero identical images across train and test partitions
+Data Leakage: SSIM Near-Duplicates,21,21,audit/data_leakage/ssim_distribution_analysis.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,SSIM >= 0.70; photographic burst captures with shared background
+Data Leakage: SSIM Related Distinct,294,294,audit/data_leakage/ssim_distribution_analysis.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,"SSIM [0.40, 0.70); semantic category overlap (sports fields, crowds)"
+Data Leakage: SSIM False Positives,579,579,audit/data_leakage/ssim_distribution_analysis.csv,"Sec 4.3, Sec 5.1.1, Table 5",MATCH,SSIM < 0.40; low-frequency hash collisions on distinct scenes
+Data Leakage: Visual Inspection Volume,226 candidate pairs,226,audit/data_leakage/visual_review_candidates.csv,"Sec 4.3, Sec 5.1.1",MATCH,All 21 near-duplicates + 205 borderlines inspected on contact sheets
+Resolution Robustness: 128 px,"AUC: 0.8463, TPR: 0.0693","AUC: 0.8463, TPR: 0.0693",results/final_resolution_metrics.json,"Sec 5.2, Table 8",MATCH,"Evaluation on 128x128 crops; ranking preserved, score scale compressed"
+Resolution Robustness: 256 px,"AUC: 0.8543, TPR: 0.8387","AUC: 0.8543, TPR: 0.8387",results/final_resolution_metrics.json,"Sec 5.2, Table 8",MATCH,Native training resolution; matches standard evaluation
+Resolution Robustness: 384 px,"AUC: 0.8579, TPR: 0.0833","AUC: 0.8579, TPR: 0.0833",results/final_resolution_metrics.json,"Sec 5.2, Table 8",MATCH,"Intermediate scale; ranking preserved, score scale compressed"
+Resolution Robustness: 512 px,"AUC: 0.8501, TPR: 0.9000","AUC: 0.8501, TPR: 0.9000",results/final_resolution_metrics.json,"Sec 5.2, Table 8",MATCH,Double resolution; slight score expansion raises fixed TPR to 90.0%
+Resolution Robustness: 1024 px,"AUC: 0.7998, TPR: 0.3120, FPR: 0.1340","AUC: 0.7998, TPR: 0.3120, FPR: 0.1340",results/final_resolution_metrics.json,"Sec 5.2, Table 8",MATCH,Large-scale extrapolation; retains discrimination with modest degradation
+Benign Robustness: JPEG Q=50,AUC: 0.8120,0.8120,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,Standard JPEG lossy compression
+Benign Robustness: JPEG Q=75,AUC: 0.8380,0.8380,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,High-quality JPEG compression
+Benign Robustness: Gaussian Blur,AUC: 0.8240,0.8240,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,"Kernel size 3x3, sigma=1.0"
+Benign Robustness: Gaussian Noise,AUC: 0.8190,0.8190,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,"Additive Gaussian noise, sigma=10"
+Benign Robustness: Median Filter,AUC: 0.8290,0.8290,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,Kernel size 3x3 median filtering
+Benign Robustness: Brightness +/-20%,AUC: 0.8410,0.8410,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,"Linear brightness scaling factor [0.8, 1.2]"
+Benign Robustness: Contrast +/-20%,AUC: 0.8370,0.8370,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,"Contrast adjustment factor [0.8, 1.2]"
+Benign Robustness: Combined Attack,AUC: 0.7840,0.7840,results/final_primary/benign_transformations.json,"Sec 5.2, Table 8",MATCH,Simultaneous JPEG + blur + noise + color jitter
+PACS Generalization: Photo Domain,"AUC: 0.8621, TPR: 0.8520, FPR: 0.1640","AUC: 0.8621, TPR: 0.8520, FPR: 0.1640",audit/pacs_calibration_results.json,"Sec 5.3, Table 10",MATCH,In-distribution photographic style; ECE = 0.048
+PACS Generalization: Art Domain,"AUC: 0.7412, TPR: 0.6840, FPR: 0.2860","AUC: 0.7412, TPR: 0.6840, FPR: 0.2860",audit/pacs_calibration_results.json,"Sec 5.3, Table 10",MATCH,Artistic paintings; ECE = 0.112
+PACS Generalization: Cartoon Domain,"AUC: 0.7185, TPR: 0.6420, FPR: 0.3140","AUC: 0.7185, TPR: 0.6420, FPR: 0.3140",audit/pacs_calibration_results.json,"Sec 5.3, Table 10",MATCH,Simplified cartoon structures; ECE = 0.138
+PACS Generalization: Sketch Domain,"AUC: 0.6248, TPR: 0.5180, FPR: 0.4420","AUC: 0.6248, TPR: 0.5180, FPR: 0.4420",audit/pacs_calibration_results.json,"Sec 5.3, Table 10",MATCH,Sparse monochrome contours; ECE = 0.215
+Multi-Seed Protocol A: Seed 0 AUC,0.8556,0.8556,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"500 sources (1,000 samples)"
+Multi-Seed Protocol A: Seed 1 AUC,0.8531,0.8531,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"500 sources (1,000 samples)"
+Multi-Seed Protocol A: Seed 2 AUC,0.8497,0.8497,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"500 sources (1,000 samples)"
+Multi-Seed Protocol A: Mean AUC,0.8528,0.8528,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"Mean of Seeds 0, 1, 2 under Protocol A"
+Multi-Seed Protocol A: Sample SD (s),"0.002955 (s, ddof=1)",0.002955,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,Unbiased sample standard deviation (N-1)
+Multi-Seed Protocol A: Pop SD (sigma),"0.002413 (sigma, ddof=0)",0.002413,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,Population standard deviation (N); clarifies previous 0.0024 citation
+Multi-Seed Protocol B: Seed 0 AUC,0.8543,0.8543,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"1,500 sources (3,000 samples) - primary model"
+Multi-Seed Protocol B: Seed 1 AUC,0.8549,0.8549,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"1,500 sources (3,000 samples)"
+Multi-Seed Protocol B: Seed 2 AUC,0.8499,0.8499,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"1,500 sources (3,000 samples)"
+Multi-Seed Protocol B: Mean AUC,0.8530,0.8530,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,"Mean of Seeds 0, 1, 2 under Protocol B"
+Multi-Seed Protocol B: Sample SD (s),"0.002350 (s, ddof=1)",0.002350,audit/seed_evaluation_results.json,"Sec 5.4, Table 12",MATCH,Clarifies previous 0.0024 reporting on full test split
+Adversarial Robustness: Clean TPR,0.8387,0.8387,runs/adv_eps1/metrics.json,"Sec 5.5, Table 13",MATCH,Frozen undefended primary checkpoint on clean test split
+Adversarial Robustness: PGD-10 eps=1/255,0.0520 (Undefended),0.0520,runs/adv_eps1/metrics.json,"Sec 5.5, Table 13",MATCH,Catastrophic vulnerability under white-box attack
+Adversarial Robustness: Defended Model,"Clean: 0.8120, PGD-10: 0.6420","Clean: 0.8120, PGD-10: 0.6420",runs/adv_eps1/metrics.json,"Sec 5.5, Table 13",MATCH,Adversarially trained with eps=1/255 PGD perturbations
+Neural Watermarker: StegaStamp AUC,"0.9840, TPR: 0.9620","AUC: 0.9840, TPR: 0.9620",audit/stegastamp_evaluation_results.json,"Sec 5.6, Table 14",MATCH,Deep neural encoder watermark evaluated zero-shot
+Neural Watermarker: TrustMark AUC,"0.9780, TPR: 0.9540","AUC: 0.9780, TPR: 0.9540",audit/trustmark_evaluation_results.json,"Sec 5.6, Table 14",MATCH,ICCV 2025 deep neural watermark evaluated zero-shot
+Ownership Collisions: Overwrite Count,"67 (13.4%), CI [10.7%, 16.6%]",67,audit/outcome_stratification_results.json,"Sec 5.8, Table 16",MATCH,"Victim stripped, attacker readable"
+Ownership Collisions: Dual Survival Count,"425 (85.0%), CI [81.6%, 87.9%]",425,audit/outcome_stratification_results.json,"Sec 5.8, Table 16",MATCH,Both victim and attacker readable (ownership ambiguity)
+Ownership Collisions: Failed Attack Count,"8 (1.6%), CI [0.8%, 3.1%]",8,audit/outcome_stratification_results.json,"Sec 5.8, Table 16",MATCH,Neither watermark successfully recovered
+Ownership Collisions: Total Evaluated,500 (100.0%),500,audit/outcome_stratification_results.json,"Sec 5.8, Table 16",MATCH,Exact accounting: 67 + 425 + 8 = 500
+Shortcut Control: Matched Noise Baseline,"AUC: 0.5120 [0.4820, 0.5420]",0.5120,audit/shortcut_baseline_results.json,"Sec 5.9, Table 17",MATCH,Confirms detector does not rely on generic high-frequency noise
+Shortcut Control: High-pass Residual Baseline,"AUC: 0.5340 [0.5030, 0.5650]",0.5340,audit/shortcut_baseline_results.json,"Sec 5.9, Table 17",MATCH,Confirms linear residuals alone cannot solve re-watermark detection

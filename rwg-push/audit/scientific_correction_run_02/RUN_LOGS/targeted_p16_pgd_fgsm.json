@@ -1,0 +1,59 @@
+{
+  "n_positives": 100,
+  "size_px": 128,
+  "tau": 1.3394016027450562,
+  "clean_gt_tau_count": 36,
+  "clean_gt_tau_rate": 0.36,
+  "clean_mean_logit": 0.9141101837158203,
+  "epsilons": {
+    "0.5/255": {
+      "steps": 10,
+      "restarts": 1,
+      "step_frac": 2.5,
+      "alpha": 0.0004901960784313725,
+      "gt_tau_count": 0,
+      "gt_tau_rate": 0.0,
+      "mean_logit": -6.126100540161133,
+      "min_logit": -18.98605728149414,
+      "max_logit": -0.16237522661685944
+    },
+    "1.0/255": {
+      "steps": 10,
+      "restarts": 1,
+      "step_frac": 2.5,
+      "alpha": 0.000980392156862745,
+      "gt_tau_count": 0,
+      "gt_tau_rate": 0.0,
+      "mean_logit": -9.549660682678223,
+      "min_logit": -24.604509353637695,
+      "max_logit": -0.6734652519226074
+    },
+    "2.0/255": {
+      "steps": 10,
+      "restarts": 1,
+      "step_frac": 2.5,
+      "alpha": 0.00196078431372549,
+      "gt_tau_count": 0,
+      "gt_tau_rate": 0.0,
+      "mean_logit": -12.680180549621582,
+      "min_logit": -28.02924156188965,
+      "max_logit": -2.8261921405792236
+    }
+  },
+  "fgsm_live_check_te500": {
+    "primary_7scheme": {
+      "model": "rwguard_final_7scheme.pt",
+      "n_samples": 1000,
+      "clean_auc": 0.855564,
+      "fgsm_det_eps1_auc": 0.0128,
+      "pgd1_randinit_eps1_auc": 0.017288
+    },
+    "adv_eps1": {
+      "model": "runs/adv_eps1/best.pt",
+      "n_samples": 1000,
+      "clean_auc": 0.805232,
+      "fgsm_det_eps1_auc": 0.615592,
+      "pgd1_randinit_eps1_auc": 0.610448
+    }
+  }
+}

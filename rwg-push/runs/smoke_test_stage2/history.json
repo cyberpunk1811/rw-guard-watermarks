@@ -1,0 +1,11 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.5037717819213867,
+    "train_acc": 0.84375,
+    "val_auc": 0.5366666666666666,
+    "val_tpr_at_1pct_fpr": 0.0,
+    "seconds": 8.107611179351807,
+    "adversarial": false
+  }
+]
